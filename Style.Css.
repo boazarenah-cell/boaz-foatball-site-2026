@@ -1,375 +1,198 @@
 
-/* =========================================
-   BOAZ FOOTBALL - PERMANENT WEBSITE DESIGN
-   ALL WEBSITE STYLING IS CONTROLLED HERE
-   ========================================= */
-
-/* 1. GLOBAL DESIGN */
+/* =====================================
+   BOAZ FOOTBALL
+   PERMANENT WEBSITE DESIGN
+   ===================================== */
 
 * {
     box-sizing: border-box;
 }
 
-:root {
-    --background: #080d18;
-    --header: #101a2b;
-    --card: #142238;
-    --green: #00ff41;
-    --light-green: #69ff8c;
-    --border-green: #087a35;
-    --white: #ffffff;
-    --muted: #b8c8d8;
-}
-
-html,
-body {
-    background: var(--background) !important;
-    color: var(--white) !important;
+html, body {
+    background: #080d18 !important;
+    color: #ffffff !important;
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
     font-size: 18px;
-    line-height: 1.5;
 }
 
-/* 2. HEADER */
+body {
+    min-height: 100vh;
+}
+
+/* HEADER */
 
 header {
-    background: var(--header) !important;
-    color: var(--white) !important;
+    background: #101a2b !important;
+    color: #ffffff !important;
+    padding: 22px 15px;
     text-align: center;
-    padding: 22px 12px;
-    border-bottom: 3px solid var(--green);
+    border-bottom: 2px solid #00ff41;
 }
 
 header h1 {
-    color: var(--green) !important;
+    color: #00ff41 !important;
     font-size: 32px;
     font-weight: 900;
     margin: 5px 0;
 }
 
-header p {
-    color: var(--light-green) !important;
-    font-size: 19px;
-    font-weight: bold;
+/* HEADINGS */
+
+h1, h2, h3, h4 {
+    color: #ffffff !important;
+    font-weight: 900;
 }
 
-/* 3. NAVIGATION */
+/* MAIN CONTENT */
 
-nav {
-    background: var(--header);
-    text-align: center;
-    padding: 12px;
-    border-bottom: 1px solid var(--border-green);
-}
-
-nav a {
-    color: var(--green) !important;
-    display: inline-block;
-    font-weight: bold;
-    text-decoration: none;
-    padding: 8px 12px;
-}
-
-nav a:hover {
-    color: var(--white) !important;
-}
-
-/* 4. MAIN WEBSITE CONTENT */
-
-main {
+main, section, .container {
+    background: #080d18 !important;
+    color: #ffffff !important;
     padding: 15px;
-    max-width: 1200px;
-    margin: auto;
 }
 
-section {
-    margin-bottom: 22px;
-}
+/* PREDICTION CARDS */
 
-h2 {
-    color: var(--green);
-    font-weight: 900;
-}
-
-/* 5. WELCOME SECTION */
-
-.welcome {
-    background: var(--card);
-    border: 2px solid var(--border-green);
-    border-radius: 12px;
-    padding: 20px;
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.welcome h2 {
-    color: var(--green) !important;
-    font-size: 25px;
-    font-weight: 900;
-}
-
-.welcome p {
-    color: var(--white) !important;
-    font-size: 19px;
-    font-weight: bold;
-}
-
-/* 6. PREDICTIONS SECTION */
-
-#predictions {
-    width: 100%;
-}
-
-#predictions > h2 {
-    color: var(--green) !important;
-    font-size: 27px;
-    text-align: center;
-    font-weight: 900;
-    margin: 20px 0;
-}
-
-/* LEAGUE HEADINGS */
-
-.league-title,
-.league-name {
-    color: var(--green) !important;
-    font-size: 22px;
-    font-weight: 900;
-    text-align: left;
-    padding: 10px;
-    border-bottom: 2px solid var(--border-green);
-}
-
-/* 7. MATCH CARDS */
-
-.match-card {
-    background: var(--card) !important;
-    color: var(--white) !important;
-    border: 2px solid var(--border-green) !important;
+.card, .match-card, .prediction-card {
+    background: #142238 !important;
+    color: #ffffff !important;
+    border: 2px solid #087a35 !important;
     border-radius: 12px;
     padding: 18px;
     margin: 15px 0;
-    text-align: center;
-    box-shadow: 0 3px 10px rgba(0, 255, 65, 0.08);
-}
-
-.match-card h3,
-.match-card .teams {
-    color: var(--white) !important;
-    font-size: 23px;
-    font-weight: 900;
-}
-
-.match-card p {
-    color: var(--light-green);
 }
 
 /* TEAM NAMES */
 
-.teams,
-.home-team,
-.away-team {
-    color: var(--white) !important;
+.match-card h3,
+.prediction-card h3,
+.card h3 {
+    color: #ffffff !important;
+    font-size: 23px;
     font-weight: 900;
 }
 
-/* 8. CORRECT SCORES */
+/* LEAGUE NAME */
 
-.score,
-.correct-score {
-    color: var(--green) !important;
-    font-size: 25px;
-    font-weight: 900;
-    margin: 10px 0;
-}
-
-/* 9. PREDICTION TEXT */
-
-.prediction,
-.stats {
-    color: var(--light-green) !important;
-    font-size: 19px;
-    font-weight: bold;
-    margin: 12px 0;
-}
-
-/* PROBABILITIES */
-
-.probability,
-.prob,
-.percentage {
-    color: var(--green) !important;
-    font-size: 21px;
-    font-weight: 900;
-}
-
-/* ODDS AND PICK */
-
-.pick,
-.odds,
-.over,
-.btts {
-    color: var(--light-green) !important;
-    font-weight: bold;
-}
-
-/* 10. MATCH DATE AND TIME */
-
-.match-date,
-.match-time {
-    color: var(--muted) !important;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-/* 11. BUTTONS */
-
-button,
-.refresh-btn {
-    background: var(--border-green) !important;
-    color: var(--white) !important;
-    border: 2px solid var(--green);
-    border-radius: 10px;
-    padding: 12px 20px;
+.league {
+    color: #00ff41 !important;
     font-size: 17px;
     font-weight: 900;
-    cursor: pointer;
 }
 
-button:hover,
-.refresh-btn:hover {
-    background: var(--green) !important;
-    color: var(--background) !important;
-}
+/* PREDICTIONS */
 
-/* 12. LINKS */
-
-a {
-    color: var(--green);
-}
-
-a:hover {
-    color: var(--light-green);
-}
-
-/* 13. FOOTER */
-
-.boaz-footer {
-    background: var(--header) !important;
-    color: var(--white) !important;
-    text-align: center;
-    padding: 25px 15px;
-    margin-top: 30px;
-    border-top: 3px solid var(--green);
-}
-
-.boaz-footer h2 {
-    color: var(--green) !important;
-    font-size: 25px;
+.prediction,
+.pick {
+    color: #69ff8c !important;
+    font-size: 19px;
     font-weight: 900;
 }
 
-.boaz-footer p {
-    color: var(--light-green) !important;
-    font-size: 18px;
-    font-weight: bold;
-}
+/* PROBABILITY */
 
-/* 14. WHATSAPP CONTACT */
-
-.whatsapp-contact {
-    display: inline-block;
-    background: var(--border-green) !important;
-    color: var(--white) !important;
-    border: 2px solid var(--green);
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin: 15px 0;
-    font-size: 20px;
-    font-weight: 900;
-    text-decoration: none;
-}
-
-.phone {
-    color: var(--green) !important;
+.probability,
+.prob {
+    color: #00ff41 !important;
     font-size: 22px;
     font-weight: 900;
 }
 
-/* 15. PRIVACY POLICY AND TERMS */
+/* CORRECT SCORE */
 
-.policy-content,
-.terms-content {
-    background: var(--card);
-    color: var(--white) !important;
-    border: 2px solid var(--border-green);
-    border-radius: 12px;
+.score {
+    color: #00ff41 !important;
+    font-size: 25px;
+    font-weight: 900;
+}
+
+/* ODDS AND STATISTICS */
+
+.odds, .stats, .over, .btts {
+    color: #69ff8c !important;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* PARAGRAPHS AND GENERAL TEXT */
+
+p, span, label, li {
+    color: #ffffff;
+}
+
+/* BUTTONS */
+
+button, .btn {
+    background: #087a35 !important;
+    color: #ffffff !important;
+    border: 1px solid #00ff41 !important;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* LINKS */
+
+a {
+    color: #69ff8c !important;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #00ff41 !important;
+    text-decoration: underline;
+}
+
+/* FOOTER */
+
+footer {
+    background: #101a2b !important;
+    color: #ffffff !important;
+    border-top: 2px solid #00ff41;
     padding: 20px;
-    margin: 15px 0;
+    text-align: center;
+    margin-top: 25px;
 }
 
-.policy-content h2,
-.terms-content h2 {
-    color: var(--green) !important;
+footer a {
+    color: #00ff41 !important;
+    font-weight: bold;
 }
 
-.policy-content p,
-.terms-content p {
-    color: var(--white) !important;
+/* CONTACT */
+
+.whatsapp {
+    color: #00ff41 !important;
+    font-weight: 900;
 }
 
-/* 16. MOBILE RESPONSIVENESS */
+/* MOBILE DISPLAY */
 
 @media screen and (max-width: 600px) {
-
-    html,
-    body {
+    html, body {
         font-size: 17px;
     }
 
     header h1 {
-        font-size: 29px;
+        font-size: 27px;
     }
 
-    header p {
-        font-size: 17px;
-    }
-
-    main {
-        padding: 10px;
-    }
-
-    .match-card {
-        padding: 15px 10px;
+    .match-card,
+    .prediction-card,
+    .card {
+        padding: 14px;
+        margin: 12px 0;
     }
 
     .match-card h3,
-    .match-card .teams {
+    .prediction-card h3 {
         font-size: 21px;
     }
 
-    .score,
-    .correct-score {
-        font-size: 24px;
-    }
-
-    .prediction,
-    .stats {
-        font-size: 18px;
-    }
-
-    nav a {
-        padding: 7px;
-        font-size: 15px;
-    }
-
-    .whatsapp-contact {
-        font-size: 18px;
+    .score {
+        font-size: 23px;
     }
 }
-
-/* =========================================
-   END OF BOAZ FOOTBALL PERMANENT DESIGN
-   ========================================= */
