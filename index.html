@@ -1,6 +1,166 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>BOAZ FOOTBALL - Predictions</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080d18;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+}
+
+header {
+  background: #101a2b;
+  border-bottom: 2px solid #00ff41;
+  padding: 20px 12px;
+  text-align: center;
+}
+
+header h1 {
+  color: #00ff41;
+  font-size: 32px;
+  font-weight: 900;
+  margin: 0 0 8px;
+}
+
+header p {
+  color: #ffffff;
+  margin: 0;
+}
+
+nav {
+  background: #101a2b;
+  padding: 12px;
+  text-align: center;
+}
+
+nav a {
+  color: #69ff8c;
+  font-weight: bold;
+  text-decoration: none;
+  margin: 7px;
+  display: inline-block;
+}
+
+h2 {
+  color: #00ff41;
+  text-align: center;
+  margin: 22px 8px;
+}
+
+#matches {
+  max-width: 850px;
+  margin: auto;
+  padding: 5px 12px;
+}
+
+.match-card {
+  background: #142238;
+  border: 2px solid #087a35;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 15px 0;
+}
+
+.league {
+  color: #69ff8c;
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.teams {
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 900;
+  text-align: center;
+  margin: 12px 0;
+}
+
+.score {
+  color: #00ff41;
+  font-size: 27px;
+  font-weight: 900;
+  text-align: center;
+  margin: 12px;
+}
+
+.details {
+  color: #69ff8c;
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1.9;
+}
+
+footer {
+  background: #101a2b;
+  border-top: 2px solid #00ff41;
+  padding: 25px 12px;
+  text-align: center;
+  margin-top: 30px;
+}
+
+footer a {
+  color: #69ff8c;
+  font-weight: bold;
+  text-decoration: none;
+  margin: 8px;
+}
+
+.whatsapp {
+  color: #00ff41;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>BOAZ FOOTBALL</h1>
+  <p>Today's Football Matches & Predictions</p>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="privacy.html">Privacy Policy</a>
+  <a href="terms.html">Terms & Conditions</a>
+</nav>
+
+<h2>FOOTBALL PREDICTIONS</h2>
+
+<div id="matches"></div>
+
+<footer>
+  <p class="whatsapp">Contact Us on WhatsApp</p>
+  <p class="whatsapp">+256 777 232502</p>
+  <a href="https://wa.me/256777232502">
+    Chat With Us
+  </a>
+  <p>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms & Conditions</a>
+  </p>
+  <p style="color:#ffffff">
+    © 2026 BOAZ FOOTBALL. All Rights Reserved.
+  </p>
+</footer>
+
+<script>
 const predictions = [
-  // PREMIER LEAGUE
   {league:"Premier League",home:"Chelsea",away:"Liverpool",pick:"X2",prob:68,score:"1-2",over:"Over 2.5",btts:"Yes"},
   {league:"Premier League",home:"Aston Villa",away:"Crystal Palace",pick:"1X",prob:74,score:"2-1",over:"Over 1.5",btts:"Yes"},
   {league:"Premier League",home:"Bournemouth",away:"Hull City",pick:"1",prob:69,score:"2-0",over:"Under 3.5",btts:"No"},
@@ -9,18 +169,15 @@ const predictions = [
   {league:"Premier League",home:"Nottingham Forest",away:"Brighton",pick:"BTTS",prob:67,score:"1-2",over:"Over 2.5",btts:"Yes"},
   {league:"Premier League",home:"Brentford",away:"Manchester City",pick:"X2",prob:79,score:"1-3",over:"Over 2.5",btts:"Yes"},
 
-  // LA LIGA
   {league:"La Liga",home:"Racing Santander",away:"Deportivo",pick:"Over 1.5",prob:76,score:"2-1",over:"Over 1.5",btts:"Yes"},
   {league:"La Liga",home:"Rayo Vallecano",away:"Levante",pick:"1X",prob:70,score:"2-0",over:"Over 1.5",btts:"No"},
   {league:"La Liga",home:"Villarreal",away:"Real Sociedad",pick:"BTTS",prob:68,score:"2-1",over:"Over 2.5",btts:"Yes"},
   {league:"La Liga",home:"Barcelona",away:"Celta Vigo",pick:"1",prob:78,score:"3-1",over:"Over 2.5",btts:"Yes"},
 
-  // SERIE A
   {league:"Serie A",home:"Monza",away:"Como",pick:"BTTS",prob:64,score:"1-1",over:"Over 1.5",btts:"Yes"},
   {league:"Serie A",home:"Frosinone",away:"Inter",pick:"2",prob:80,score:"0-2",over:"Over 1.5",btts:"No"},
   {league:"Serie A",home:"Napoli",away:"Lecce",pick:"1",prob:81,score:"2-0",over:"Over 1.5",btts:"No"},
 
-  // BUNDESLIGA
   {league:"Bundesliga",home:"RB Leipzig",away:"Mainz",pick:"1",prob:76,score:"2-0",over:"Over 1.5",btts:"No"},
   {league:"Bundesliga",home:"Leverkusen",away:"Gladbach",pick:"Over 2.5",prob:74,score:"3-1",over:"Over 2.5",btts:"Yes"},
   {league:"Bundesliga",home:"Freiburg",away:"Hoffenheim",pick:"Over 1.5",prob:75,score:"2-1",over:"Over 2.5",btts:"Yes"},
@@ -28,10 +185,43 @@ const predictions = [
   {league:"Bundesliga",home:"Union Berlin",away:"Hamburg",pick:"Over 1.5",prob:76,score:"2-1",over:"Over 1.5",btts:"Yes"},
   {league:"Bundesliga",home:"Frankfurt",away:"Werder Bremen",pick:"BTTS",prob:70,score:"2-2",over:"Over 2.5",btts:"Yes"},
 
-  // LIGUE 1
   {league:"Ligue 1",home:"Lille",away:"Auxerre",pick:"1",prob:75,score:"2-0",over:"Over 1.5",btts:"No"},
   {league:"Ligue 1",home:"Monaco",away:"Angers",pick:"1",prob:74,score:"3-1",over:"Over 2.5",btts:"Yes"},
   {league:"Ligue 1",home:"Lens",away:"Le Havre",pick:"1",prob:76,score:"2-0",over:"Over 1.5",btts:"No"},
   {league:"Ligue 1",home:"Paris FC",away:"Le Mans",pick:"1X",prob:69,score:"2-1",over:"Over 1.5",btts:"Yes"},
   {league:"Ligue 1",home:"Strasbourg",away:"Lorient",pick:"BTTS",prob:68,score:"2-1",over:"Over 2.5",btts:"Yes"}
 ];
+
+const container = document.getElementById("matches");
+
+predictions.forEach(match => {
+  const card = document.createElement("div");
+  card.className = "match-card";
+
+  const league = document.createElement("div");
+  league.className = "league";
+  league.textContent = match.league;
+
+  const teams = document.createElement("div");
+  teams.className = "teams";
+  teams.textContent = match.home + " vs " + match.away;
+
+  const score = document.createElement("div");
+  score.className = "score";
+  score.textContent = "Correct Score: " + match.score;
+
+  const details = document.createElement("div");
+  details.className = "details";
+  details.textContent =
+    "Prediction: " + match.pick +
+    " | Probability: " + match.prob + "%" +
+    " | Goals: " + match.over +
+    " | BTTS: " + match.btts;
+
+  card.append(league, teams, score, details);
+  container.appendChild(card);
+});
+</script>
+
+</body>
+</html>
