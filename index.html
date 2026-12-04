@@ -1,44 +1,208 @@
 
 const predictions = [
 
- // ================= PREMIER LEAGUE =================
+  // CHAMPIONS LEAGUE - 8 DECEMBER 2026
 
- {league:"Premier League",home:"Chelsea",away:"Liverpool",pick:"X2",prob:67,score:"1-2",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"15:30"},
- {league:"Premier League",home:"Bournemouth",away:"Hull City",pick:"1X",prob:72,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"18:00"},
- {league:"Premier League",home:"Aston Villa",away:"Crystal Palace",pick:"1X",prob:69,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"18:00"},
- {league:"Premier League",home:"Leeds United",away:"Ipswich Town",pick:"1X",prob:68,score:"1-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"18:00"},
- {league:"Premier League",home:"Manchester United",away:"Coventry City",pick:"1",prob:76,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"18:00"},
- {league:"Premier League",home:"Nottingham Forest",away:"Brighton",pick:"X2",prob:65,score:"1-2",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"20:30"},
- {league:"Premier League",home:"Brentford",away:"Manchester City",pick:"2",prob:78,score:"1-3",over:"Over 2.5",btts:"Yes",date:"2026-12-05",time:"23:00"},
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"Viking FK",
+    away:"Feyenoord",
+    pick:"X2",
+    prob:72,
+    score:"1-2",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"Villarreal",
+    away:"Sabah",
+    pick:"1",
+    prob:82,
+    score:"3-1",
+    over:"Over 2.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"AEK Athens",
+    away:"Galatasaray",
+    pick:"X2",
+    prob:70,
+    score:"1-2",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"Roma",
+    away:"Sporting CP",
+    pick:"1X",
+    prob:73,
+    score:"2-1",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"Aston Villa",
+    away:"PSG",
+    pick:"X2",
+    prob:68,
+    score:"1-2",
+    over:"Over 2.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"Barcelona",
+    away:"Manchester City",
+    pick:"1X",
+    prob:66,
+    score:"2-2",
+    over:"Over 2.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"Bayern Munich",
+    away:"Slavia Prague",
+    pick:"1",
+    prob:84,
+    score:"3-0",
+    over:"Over 2.5",
+    btts:"No"
+  },
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"Manchester United",
+    away:"RB Leipzig",
+    pick:"1X",
+    prob:70,
+    score:"2-1",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"8 December 2026",
+    home:"Napoli",
+    away:"Club Brugge",
+    pick:"1X",
+    prob:74,
+    score:"2-0",
+    over:"Over 1.5",
+    btts:"No"
+  },
 
- // ================= BUNDESLIGA =================
+  // CHAMPIONS LEAGUE - 9 DECEMBER 2026
 
- {league:"Bundesliga",home:"Augsburg",away:"Cologne",pick:"1X",prob:68,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"17:30"},
- {league:"Bundesliga",home:"Freiburg",away:"Hoffenheim",pick:"1X",prob:66,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"17:30"},
- {league:"Bundesliga",home:"Bayer Leverkusen",away:"Monchengladbach",pick:"1",prob:76,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"17:30"},
- {league:"Bundesliga",home:"RB Leipzig",away:"Mainz",pick:"1",prob:74,score:"2-1",over:"Over 2.5",btts:"Yes",date:"2026-12-05",time:"17:30"},
- {league:"Bundesliga",home:"Union Berlin",away:"Hamburg",pick:"1X",prob:67,score:"1-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"17:30"},
- {league:"Bundesliga",home:"Eintracht Frankfurt",away:"Werder Bremen",pick:"1X",prob:70,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"20:30"},
-
- // ================= SERIE A =================
-
- {league:"Serie A",home:"Monza",away:"Como",pick:"X2",prob:66,score:"1-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"17:00"},
- {league:"Serie A",home:"Frosinone",away:"Inter",pick:"2",prob:82,score:"0-2",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"20:00"},
- {league:"Serie A",home:"Napoli",away:"Lecce",pick:"1",prob:79,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"22:45"},
-
- // ================= LA LIGA =================
-
- {league:"La Liga",home:"Racing Santander",away:"Deportivo La Coruna",pick:"1X",prob:67,score:"1-1",over:"Under 3.5",btts:"Yes",date:"2026-12-05",time:"16:00"},
- {league:"La Liga",home:"Rayo Vallecano",away:"Levante",pick:"1X",prob:70,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"18:15"},
- {league:"La Liga",home:"Villarreal",away:"Real Sociedad",pick:"1X",prob:68,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"20:30"},
- {league:"La Liga",home:"Barcelona",away:"Celta Vigo",pick:"1",prob:81,score:"3-1",over:"Over 2.5",btts:"Yes",date:"2026-12-05",time:"23:00"},
-
- // ================= LIGUE 1 =================
-
- {league:"Ligue 1",home:"Lille",away:"Auxerre",pick:"1",prob:75,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"19:15"},
- {league:"Ligue 1",home:"Lens",away:"Le Havre",pick:"1",prob:73,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"22:45"},
- {league:"Ligue 1",home:"Monaco",away:"Angers",pick:"1",prob:77,score:"3-1",over:"Over 2.5",btts:"Yes",date:"2026-12-05",time:"22:45"},
- {league:"Ligue 1",home:"Paris FC",away:"Le Mans",pick:"1X",prob:65,score:"1-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"22:45"},
- {league:"Ligue 1",home:"Strasbourg",away:"Lorient",pick:"1X",prob:68,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"22:45"}
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"Real Betis",
+    away:"Como",
+    pick:"1X",
+    prob:70,
+    score:"2-1",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"Slovan Bratislava",
+    away:"Shakhtar Donetsk",
+    pick:"X2",
+    prob:69,
+    score:"1-2",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"Arsenal",
+    away:"Real Madrid",
+    pick:"1X",
+    prob:67,
+    score:"2-1",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"Borussia Dortmund",
+    away:"Inter",
+    pick:"X2",
+    prob:68,
+    score:"1-2",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"LASK",
+    away:"Fenerbahce",
+    pick:"X2",
+    prob:72,
+    score:"1-2",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"Liverpool",
+    away:"Porto",
+    pick:"1",
+    prob:78,
+    score:"2-0",
+    over:"Over 1.5",
+    btts:"No"
+  },
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"PSV Eindhoven",
+    away:"Atletico Madrid",
+    pick:"X2",
+    prob:68,
+    score:"1-1",
+    over:"Under 3.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"Lens",
+    away:"Bodo/Glimt",
+    pick:"1X",
+    prob:68,
+    score:"2-1",
+    over:"Over 1.5",
+    btts:"Yes"
+  },
+  {
+    league:"Champions League",
+    date:"9 December 2026",
+    home:"Stuttgart",
+    away:"Lille",
+    pick:"1X",
+    prob:66,
+    score:"2-1",
+    over:"Over 1.5",
+    btts:"Yes"
+  }
 
 ];
