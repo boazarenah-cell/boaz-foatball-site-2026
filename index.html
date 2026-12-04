@@ -1,380 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080d18">
-
-    <title>BOAZ FOOTBALL | Football Predictions</title>
-
-    <meta name="description" content="BOAZ FOOTBALL - Football fixtures, predictions, correct scores and match analysis.">
-
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-<header>
-    <h1>BOAZ FOOTBALL</h1>
-    <p>Today's Football Matches & Predictions</p>
-</header>
-
-<main>
-
-    <section class="predictions-section">
-        <h2>⚽ FOOTBALL PREDICTIONS</h2>
-
-        <p id="match-date"></p>
-
-        <div id="prediction-list">
-            Loading predictions...
-        </div>
-    </section>
-
-    <section class="disclaimer">
-        <p>
-            Predictions are for informational and
-            entertainment purposes only. Please bet responsibly.
-        </p>
-    </section>
-
-</main>
-
-<footer>
-    <p>© 2026 BOAZ FOOTBALL. All Rights Reserved.</p>
-
-    <p>
-        <a href="privacy.html">Privacy Policy</a> |
-        <a href="terms.html">Terms & Conditions</a>
-    </p>
-
-    <p>
-        <a href="https://wa.me/256777232502" target="_blank">
-            Contact Us on WhatsApp
-        </a>
-    </p>
-
-    <p>WhatsApp: +256 777 232502</p>
-</footer>
-
-<script>
-"use strict";
-
-/* BOAZ FOOTBALL PREDICTIONS */
 
 const predictions = [
 
-{
-date:"2026-12-05",
-time:"16:30",
-league:"Premier League",
-home:"Chelsea",
-away:"Liverpool",
-pick:"X2",
-prob:72,
-score:"1-2",
-over:"Over 2.5",
-btts:"Yes"
-},
+ // ================= PREMIER LEAGUE =================
 
-{
-date:"2026-12-05",
-time:"19:00",
-league:"Premier League",
-home:"Aston Villa",
-away:"Crystal Palace",
-pick:"1X",
-prob:70,
-score:"2-1",
-over:"Over 1.5",
-btts:"Yes"
-},
+ {league:"Premier League",home:"Chelsea",away:"Liverpool",pick:"X2",prob:67,score:"1-2",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"15:30"},
+ {league:"Premier League",home:"Bournemouth",away:"Hull City",pick:"1X",prob:72,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"18:00"},
+ {league:"Premier League",home:"Aston Villa",away:"Crystal Palace",pick:"1X",prob:69,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"18:00"},
+ {league:"Premier League",home:"Leeds United",away:"Ipswich Town",pick:"1X",prob:68,score:"1-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"18:00"},
+ {league:"Premier League",home:"Manchester United",away:"Coventry City",pick:"1",prob:76,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"18:00"},
+ {league:"Premier League",home:"Nottingham Forest",away:"Brighton",pick:"X2",prob:65,score:"1-2",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"20:30"},
+ {league:"Premier League",home:"Brentford",away:"Manchester City",pick:"2",prob:78,score:"1-3",over:"Over 2.5",btts:"Yes",date:"2026-12-05",time:"23:00"},
 
-{
-date:"2026-12-05",
-time:"19:00",
-league:"Premier League",
-home:"Bournemouth",
-away:"Hull City",
-pick:"1",
-prob:69,
-score:"2-0",
-over:"Over 1.5",
-btts:"No"
-},
+ // ================= BUNDESLIGA =================
 
-{
-date:"2026-12-05",
-time:"19:00",
-league:"Premier League",
-home:"Leeds United",
-away:"Ipswich Town",
-pick:"1X",
-prob:68,
-score:"1-1",
-over:"Over 1.5",
-btts:"Yes"
-},
+ {league:"Bundesliga",home:"Augsburg",away:"Cologne",pick:"1X",prob:68,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"17:30"},
+ {league:"Bundesliga",home:"Freiburg",away:"Hoffenheim",pick:"1X",prob:66,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"17:30"},
+ {league:"Bundesliga",home:"Bayer Leverkusen",away:"Monchengladbach",pick:"1",prob:76,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"17:30"},
+ {league:"Bundesliga",home:"RB Leipzig",away:"Mainz",pick:"1",prob:74,score:"2-1",over:"Over 2.5",btts:"Yes",date:"2026-12-05",time:"17:30"},
+ {league:"Bundesliga",home:"Union Berlin",away:"Hamburg",pick:"1X",prob:67,score:"1-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"17:30"},
+ {league:"Bundesliga",home:"Eintracht Frankfurt",away:"Werder Bremen",pick:"1X",prob:70,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"20:30"},
 
-{
-date:"2026-12-05",
-time:"19:00",
-league:"Premier League",
-home:"Manchester United",
-away:"Coventry City",
-pick:"1",
-prob:76,
-score:"2-0",
-over:"Over 1.5",
-btts:"No"
-},
+ // ================= SERIE A =================
 
-{
-date:"2026-12-05",
-time:"18:30",
-league:"Premier League",
-home:"Nottingham Forest",
-away:"Brighton",
-pick:"X2",
-prob:67,
-score:"1-2",
-over:"Over 1.5",
-btts:"Yes"
-},
+ {league:"Serie A",home:"Monza",away:"Como",pick:"X2",prob:66,score:"1-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"17:00"},
+ {league:"Serie A",home:"Frosinone",away:"Inter",pick:"2",prob:82,score:"0-2",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"20:00"},
+ {league:"Serie A",home:"Napoli",away:"Lecce",pick:"1",prob:79,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"22:45"},
 
-{
-date:"2026-12-05",
-time:"21:00",
-league:"Premier League",
-home:"Brentford",
-away:"Manchester City",
-pick:"X2",
-prob:78,
-score:"1-3",
-over:"Over 2.5",
-btts:"Yes"
-},
+ // ================= LA LIGA =================
 
-{
-date:"2026-12-05",
-time:"18:30",
-league:"La Liga",
-home:"Rayo Vallecano",
-away:"Levante",
-pick:"1X",
-prob:70,
-score:"2-0",
-over:"Over 1.5",
-btts:"No"
-},
+ {league:"La Liga",home:"Racing Santander",away:"Deportivo La Coruna",pick:"1X",prob:67,score:"1-1",over:"Under 3.5",btts:"Yes",date:"2026-12-05",time:"16:00"},
+ {league:"La Liga",home:"Rayo Vallecano",away:"Levante",pick:"1X",prob:70,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"18:15"},
+ {league:"La Liga",home:"Villarreal",away:"Real Sociedad",pick:"1X",prob:68,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"20:30"},
+ {league:"La Liga",home:"Barcelona",away:"Celta Vigo",pick:"1",prob:81,score:"3-1",over:"Over 2.5",btts:"Yes",date:"2026-12-05",time:"23:00"},
 
-{
-date:"2026-12-05",
-time:"21:30",
-league:"La Liga",
-home:"Barcelona",
-away:"Celta Vigo",
-pick:"1",
-prob:81,
-score:"3-1",
-over:"Over 2.5",
-btts:"Yes"
-},
+ // ================= LIGUE 1 =================
 
-{
-date:"2026-12-05",
-time:"18:00",
-league:"Serie A",
-home:"Frosinone",
-away:"Inter",
-pick:"2",
-prob:79,
-score:"0-2",
-over:"Over 1.5",
-btts:"No"
-},
-
-{
-date:"2026-12-05",
-time:"20:45",
-league:"Serie A",
-home:"Napoli",
-away:"Lecce",
-pick:"1",
-prob:77,
-score:"2-0",
-over:"Over 1.5",
-btts:"No"
-},
-
-{
-date:"2026-12-05",
-time:"18:30",
-league:"Bundesliga",
-home:"RB Leipzig",
-away:"Mainz",
-pick:"1",
-prob:73,
-score:"2-1",
-over:"Over 2.5",
-btts:"Yes"
-},
-
-{
-date:"2026-12-05",
-time:"18:30",
-league:"Bundesliga",
-home:"Bayer Leverkusen",
-away:"Borussia Monchengladbach",
-pick:"1X",
-prob:75,
-score:"2-0",
-over:"Over 1.5",
-btts:"No"
-},
-
-{
-date:"2026-12-05",
-time:"21:15",
-league:"Ligue 1",
-home:"Lille",
-away:"Auxerre",
-pick:"1",
-prob:74,
-score:"2-0",
-over:"Over 1.5",
-btts:"No"
-},
-
-{
-date:"2026-12-05",
-time:"19:00",
-league:"Eredivisie",
-home:"Willem II",
-away:"Feyenoord",
-pick:"2",
-prob:76,
-score:"1-3",
-over:"Over 2.5",
-btts:"Yes"
-},
-
-{
-date:"2026-12-05",
-time:"22:00",
-league:"Primeira Liga",
-home:"Nacional",
-away:"Benfica",
-pick:"2",
-prob:78,
-score:"0-2",
-over:"Over 1.5",
-btts:"No"
-}
+ {league:"Ligue 1",home:"Lille",away:"Auxerre",pick:"1",prob:75,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"19:15"},
+ {league:"Ligue 1",home:"Lens",away:"Le Havre",pick:"1",prob:73,score:"2-0",over:"Over 1.5",btts:"No",date:"2026-12-05",time:"22:45"},
+ {league:"Ligue 1",home:"Monaco",away:"Angers",pick:"1",prob:77,score:"3-1",over:"Over 2.5",btts:"Yes",date:"2026-12-05",time:"22:45"},
+ {league:"Ligue 1",home:"Paris FC",away:"Le Mans",pick:"1X",prob:65,score:"1-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"22:45"},
+ {league:"Ligue 1",home:"Strasbourg",away:"Lorient",pick:"1X",prob:68,score:"2-1",over:"Over 1.5",btts:"Yes",date:"2026-12-05",time:"22:45"}
 
 ];
-
-/* AUTOMATIC MATCH EXPIRY */
-
-function getActivePredictions() {
-
-    const now = new Date();
-
-    return predictions.filter(match => {
-
-        const kickoff = new Date(
-            match.date + "T" + match.time + ":00+03:00"
-        );
-
-        const expiry = kickoff.getTime() +
-            (4 * 60 * 60 * 1000);
-
-        return now.getTime() < expiry;
-
-    });
-
-}
-
-/* DISPLAY MATCHES */
-
-function displayPredictions() {
-
-    const container =
-        document.getElementById("prediction-list");
-
-    const dateDisplay =
-        document.getElementById("match-date");
-
-    const activeMatches = getActivePredictions();
-
-    if (activeMatches.length === 0) {
-
-        container.innerHTML = `
-            <div class="match-card">
-                <h3>No upcoming predictions available</h3>
-                <p>New predictions will be added soon.</p>
-            </div>
-        `;
-
-        dateDisplay.textContent = "No active matches";
-
-        return;
-    }
-
-    dateDisplay.textContent =
-        "Saturday, 5 December 2026 | EAT";
-
-    container.innerHTML = activeMatches.map(match => `
-
-        <div class="match-card">
-
-            <p class="league">${match.league}</p>
-
-            <p class="match-time">
-                Kick-off: ${match.time} EAT
-            </p>
-
-            <h3 class="teams">
-                ${match.home} vs ${match.away}
-            </h3>
-
-            <div class="prediction">
-
-                <p>
-                    BOAZ PREDICTION: ${match.pick}
-                </p>
-
-                <p class="prob">
-                    Probability: ${match.prob}%
-                </p>
-
-                <p class="score">
-                    Correct Score: ${match.score}
-                </p>
-
-                <p>
-                    Over/Under: ${match.over}
-                </p>
-
-                <p>
-                    BTTS: ${match.btts}
-                </p>
-
-            </div>
-
-        </div>
-
-    `).join("");
-
-}
-
-/* START AND REFRESH */
-
-displayPredictions();
-
-setInterval(displayPredictions, 60000);
-
-</script>
-
-</body>
-</html>
