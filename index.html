@@ -1,208 +1,159 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+
+<title>BOAZ FOOTBALL - Football Predictions</title>
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+  <h1>BOAZ FOOTBALL</h1>
+  <p>Today's Football Matches & Predictions</p>
+</header>
+
+<main class="container">
+
+<section class="welcome">
+  <h2>Champions League Predictions</h2>
+  <p>Matchday 6 | 8–9 December 2026</p>
+</section>
+
+<section id="predictions">
+  <h2>All Match Predictions</h2>
+  <div id="match-list">
+    <p>Loading predictions...</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <h3>BOAZ FOOTBALL</h3>
+
+  <p><a href="privacy.html">Privacy Policy</a></p>
+
+  <p><a href="terms.html">Terms & Conditions</a></p>
+
+  <p>Contact Us on WhatsApp</p>
+
+  <p>
+    <a href="https://wa.me/256777232502">
+      +256 777 232502
+    </a>
+  </p>
+
+  <p>© 2026 BOAZ FOOTBALL. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+// ======================================
+// BOAZ FOOTBALL - CHAMPIONS LEAGUE
+// 8-9 DECEMBER 2026
+// ======================================
+
 const predictions = [
 
-  // CHAMPIONS LEAGUE - 8 DECEMBER 2026
+{league:"Champions League",date:"8 December 2026",home:"Viking FK",away:"Feyenoord",pick:"X2",prob:76,score:"1-2",over:"Over 1.5",btts:"Yes"},
 
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"Viking FK",
-    away:"Feyenoord",
-    pick:"X2",
-    prob:72,
-    score:"1-2",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"Villarreal",
-    away:"Sabah",
-    pick:"1",
-    prob:82,
-    score:"3-1",
-    over:"Over 2.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"AEK Athens",
-    away:"Galatasaray",
-    pick:"X2",
-    prob:70,
-    score:"1-2",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"Roma",
-    away:"Sporting CP",
-    pick:"1X",
-    prob:73,
-    score:"2-1",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"Aston Villa",
-    away:"PSG",
-    pick:"X2",
-    prob:68,
-    score:"1-2",
-    over:"Over 2.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"Barcelona",
-    away:"Manchester City",
-    pick:"1X",
-    prob:66,
-    score:"2-2",
-    over:"Over 2.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"Bayern Munich",
-    away:"Slavia Prague",
-    pick:"1",
-    prob:84,
-    score:"3-0",
-    over:"Over 2.5",
-    btts:"No"
-  },
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"Manchester United",
-    away:"RB Leipzig",
-    pick:"1X",
-    prob:70,
-    score:"2-1",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"8 December 2026",
-    home:"Napoli",
-    away:"Club Brugge",
-    pick:"1X",
-    prob:74,
-    score:"2-0",
-    over:"Over 1.5",
-    btts:"No"
-  },
+{league:"Champions League",date:"8 December 2026",home:"Villarreal",away:"Sabah",pick:"1",prob:82,score:"2-0",over:"Over 1.5",btts:"No"},
 
-  // CHAMPIONS LEAGUE - 9 DECEMBER 2026
+{league:"Champions League",date:"8 December 2026",home:"AEK Athens",away:"Galatasaray",pick:"X2",prob:68,score:"1-2",over:"Over 1.5",btts:"Yes"},
 
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"Real Betis",
-    away:"Como",
-    pick:"1X",
-    prob:70,
-    score:"2-1",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"Slovan Bratislava",
-    away:"Shakhtar Donetsk",
-    pick:"X2",
-    prob:69,
-    score:"1-2",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"Arsenal",
-    away:"Real Madrid",
-    pick:"1X",
-    prob:67,
-    score:"2-1",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"Borussia Dortmund",
-    away:"Inter",
-    pick:"X2",
-    prob:68,
-    score:"1-2",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"LASK",
-    away:"Fenerbahce",
-    pick:"X2",
-    prob:72,
-    score:"1-2",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"Liverpool",
-    away:"Porto",
-    pick:"1",
-    prob:78,
-    score:"2-0",
-    over:"Over 1.5",
-    btts:"No"
-  },
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"PSV Eindhoven",
-    away:"Atletico Madrid",
-    pick:"X2",
-    prob:68,
-    score:"1-1",
-    over:"Under 3.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"Lens",
-    away:"Bodo/Glimt",
-    pick:"1X",
-    prob:68,
-    score:"2-1",
-    over:"Over 1.5",
-    btts:"Yes"
-  },
-  {
-    league:"Champions League",
-    date:"9 December 2026",
-    home:"Stuttgart",
-    away:"Lille",
-    pick:"1X",
-    prob:66,
-    score:"2-1",
-    over:"Over 1.5",
-    btts:"Yes"
-  }
+{league:"Champions League",date:"8 December 2026",home:"Roma",away:"Sporting CP",pick:"1X",prob:69,score:"2-1",over:"Over 1.5",btts:"Yes"},
+
+{league:"Champions League",date:"8 December 2026",home:"Aston Villa",away:"PSG",pick:"X2",prob:67,score:"1-2",over:"Over 2.5",btts:"Yes"},
+
+{league:"Champions League",date:"8 December 2026",home:"Barcelona",away:"Manchester City",pick:"1X",prob:65,score:"2-2",over:"Over 2.5",btts:"Yes"},
+
+{league:"Champions League",date:"8 December 2026",home:"Bayern Munich",away:"Slavia Prague",pick:"1",prob:84,score:"3-0",over:"Over 2.5",btts:"No"},
+
+{league:"Champions League",date:"8 December 2026",home:"Manchester United",away:"RB Leipzig",pick:"1X",prob:68,score:"2-1",over:"Over 1.5",btts:"Yes"},
+
+{league:"Champions League",date:"8 December 2026",home:"Napoli",away:"Club Brugge",pick:"1X",prob:72,score:"2-0",over:"Over 1.5",btts:"No"},
+
+{league:"Champions League",date:"9 December 2026",home:"Real Betis",away:"Como",pick:"1X",prob:71,score:"2-1",over:"Over 1.5",btts:"Yes"},
+
+{league:"Champions League",date:"9 December 2026",home:"Slovan Bratislava",away:"Shakhtar Donetsk",pick:"X2",prob:70,score:"1-2",over:"Over 1.5",btts:"Yes"},
+
+{league:"Champions League",date:"9 December 2026",home:"Arsenal",away:"Real Madrid",pick:"1X",prob:64,score:"2-1",over:"Over 1.5",btts:"Yes"},
+
+{league:"Champions League",date:"9 December 2026",home:"Borussia Dortmund",away:"Inter",pick:"X2",prob:67,score:"1-2",over:"Over 1.5",btts:"Yes"},
+
+{league:"Champions League",date:"9 December 2026",home:"LASK",away:"Fenerbahce",pick:"X2",prob:72,score:"1-2",over:"Over 1.5",btts:"Yes"},
+
+{league:"Champions League",date:"9 December 2026",home:"Liverpool",away:"Porto",pick:"1",prob:78,score:"2-0",over:"Over 1.5",btts:"No"},
+
+{league:"Champions League",date:"9 December 2026",home:"PSV Eindhoven",away:"Atletico Madrid",pick:"X2",prob:65,score:"1-1",over:"Under 3.5",btts:"Yes"},
+
+{league:"Champions League",date:"9 December 2026",home:"Lens",away:"Bodo/Glimt",pick:"1X",prob:67,score:"2-1",over:"Over 1.5",btts:"Yes"},
+
+{league:"Champions League",date:"9 December 2026",home:"Stuttgart",away:"Lille",pick:"1X",prob:66,score:"1-1",over:"Under 3.5",btts:"Yes"}
 
 ];
+
+// ======================================
+// DISPLAY MATCHES
+// ======================================
+
+const matchList = document.getElementById("match-list");
+
+function displayPredictions() {
+
+  matchList.innerHTML = "";
+
+  predictions.forEach(match => {
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = match.home + " vs " + match.away;
+    card.appendChild(heading);
+
+    const details = [
+      ["League", match.league],
+      ["Date", match.date],
+      ["Prediction", match.pick],
+      ["Probability", match.prob + "%"],
+      ["Correct Score", match.score],
+      ["Goals", match.over],
+      ["Both Teams To Score", match.btts]
+    ];
+
+    details.forEach(item => {
+
+      const paragraph = document.createElement("p");
+
+      const label = document.createElement("strong");
+      label.textContent = item[0] + ": ";
+
+      const value = document.createElement("span");
+      value.textContent = item[1];
+
+      paragraph.appendChild(label);
+      paragraph.appendChild(value);
+
+      card.appendChild(paragraph);
+
+    });
+
+    matchList.appendChild(card);
+
+  });
+
+}
+
+displayPredictions();
+
+</script>
+
+</body>
+</html>
