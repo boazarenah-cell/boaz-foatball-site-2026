@@ -25,7 +25,7 @@ header h1{color:#00ff41;font-size:32px;font-weight:900;margin:0}
 header p{color:#fff}
 main{padding:12px;max-width:950px;margin:auto}
 h2{color:#00ff41;text-align:center}
-#status{text-align:center;color:#69ff8c;font-size:15px}
+#status{text-align:center;color:#69ff8c}
 .match{
  background:#142238;
  border:2px solid #087a35;
@@ -40,9 +40,12 @@ h2{color:#00ff41;text-align:center}
 .info{color:#69ff8c;font-weight:bold}
 .prediction{
  border-top:1px solid #087a35;
- padding-top:12px;color:#69ff8c;
- font-weight:bold
+ margin-top:12px;padding-top:12px;
+ color:#69ff8c;font-weight:bold;
+ line-height:1.9
 }
+.score{color:#00ff41;font-size:25px}
+.warning{color:#ffc766}
 .error{color:#ff7777;text-align:center}
 footer{
  background:#101a2b;text-align:center;
@@ -51,12 +54,6 @@ footer{
  margin-top:25px
 }
 footer a{color:#00ff41;font-weight:bold}
-button{
- background:#00ff41;color:#080d18;
- border:0;padding:12px 20px;
- border-radius:8px;font-weight:bold;
- font-size:16px
-}
 </style>
 </head>
 
@@ -67,8 +64,8 @@ button{
 </header>
 
 <main>
-<h2>⚽ TODAY'S FOOTBALL MATCHES</h2>
-<p id="status">Connecting to football database...</p>
+<h2>⚽ TODAY'S FOOTBALL PREDICTIONS</h2>
+<p id="status">Loading football analysis...</p>
 <div id="matches"></div>
 </main>
 
@@ -83,66 +80,107 @@ Contact Us on WhatsApp: +256777232502
 </footer>
 
 <script>
-const API="/api/matches";
-
 async function loadMatches(){
  const container=document.getElementById("matches");
  const status=document.getElementById("status");
 
  try{
-  status.textContent="Loading today's matches...";
-
-  const response=await fetch(API);
-  if(!response.ok) throw new Error("API error: "+response.status);
+  const response=await fetch("/api/matches");
+  if(!response.ok) throw new Error("API error "+response.status);
 
   const data=await response.json();
-  const allMatches=Array.isArray(data)?data:data.matches;
+  if(!Array.isArray(data.matches))
+   throw new Error(data.error||"Invalid match data");
 
-  if(!Array.isArray(allMatches))
-   throw new Error("Unexpected API response format");
+  container.replaceChildren();
 
-  const today=new Date().toISOString().slice(0,10);
-
-  const matches=allMatches.filter(m=>
-   m.utcDate && m.utcDate.slice(0,10)===today
-  );
-
-  container.innerHTML="";
-
-  if(matches.length===0){
-   status.textContent="No matches available for today.";
+  if(data.matches.length===0){
+   status.textContent="No matches scheduled today.";
    return;
   }
 
-  matches.forEach(m=>{
-   const home=m.homeTeam?.name||"Home team";
-   const away=m.awayTeam?.name||"Away team";
-   const league=m.competition?.name||"Football";
-   const time=new Date(m.utcDate).toLocaleTimeString(
-    "en-UG",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Kampala"}
-   );
-
+  data.matches.forEach(m=>{
+   const p=m.prediction;
    const card=document.createElement("div");
    card.className="match";
-   card.innerHTML=`
-    <div class="league">${league}</div>
-    <h3>${home} vs ${away}</h3>
-    <p class="info">Kick-off: ${time} EAT</p>
-    <div class="prediction">
-    Match analysis: Predictions pending
-    </div>
-   `;
+
+   const add=(tag,cls,content)=>{
+    const el=document.createElement(tag);
+    el.className=cls;
+    el.textContent=content;
+    card.appendChild(el);
+    return el;
+   };
+
+   add("div","league",m.competition?.name||"Football");
+   add("h3","",`${m.homeTeam?.name||"Home"} vs ${m.awayTeam?.name||"Away"}`);
+
+   const time=new Date(m.utcDate).toLocaleTimeString(
+    "en-UG",
+    {hour:"2-digit",minute:"2-digit",timeZone:"Africa/Kampala"}
+   );
+   add("p","info","Kick-off: "+time+" EAT");
+
+   if(!p || !p.available){
+    add("p","warning",
+     "Statistical prediction unavailable: "+
+     (p?.reason||"Insufficient data"));
+    container.appendChild(card);
+    return;
+   }
+
+   const section=document.createElement("div");
+   section.className="prediction";
+
+   const lines=[
+    ["HOME WIN",p.homeWin+"%"],
+    ["DRAW",p.draw+"%"],
+    ["AWAY WIN",p.awayWin+"%"],
+    ["OVER 1.5 GOALS",p.over15+"%"],
+    ["OVER 2.5 GOALS",p.over25+"%"],
+    ["BOTH TEAMS TO SCORE",p.btts+"%"]
+   ];
+
+   lines.forEach(([label,value])=>{
+    const line=document.createElement("div");
+    line.textContent=label+": "+value;
+    section.appendChild(line);
+   });
+
+   const score=document.createElement("div");
+   score.className="score";
+   score.textContent="Predicted score: "+p.correctScore;
+   section.appendChild(score);
+
+   const confidence=document.createElement("div");
+   confidence.textContent="Confidence: "+p.confidence;
+   section.appendChild(confidence);
+
+   const sample=document.createElement("div");
+   sample.textContent=
+    "Recent matches analysed: Home "+p.sampleSize.home+
+    " | Away "+p.sampleSize.away;
+   section.appendChild(sample);
+
+   card.appendChild(section);
    container.appendChild(card);
   });
 
-  status.textContent=matches.length+" matches found today.";
+  status.textContent=
+   data.count+" matches | Statistical analysis | Uganda time";
 
  }catch(error){
-  status.textContent="Unable to load matches.";
-  container.innerHTML=
-   '<p class="error">Could not connect to football data. Please try again later.</p>';
-  console.error(error);
+  status.textContent="Unable to load predictions.";
+  container.replaceChildren();
+  addError(container,error.message);
  }
+}
+
+function addError(container,message){
+ const el=document.createElement("p");
+ el.className="error";
+ el.textContent=message;
+ container.appendChild(el);
 }
 
 loadMatches();
