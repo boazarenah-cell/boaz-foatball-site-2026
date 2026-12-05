@@ -2,113 +2,151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>BOAZ FOOTBALL - Predictions</title>
 
-    <meta name="theme-color" content="#080d18">
-    <meta name="description" content="BOAZ FOOTBALL - Football predictions, correct scores and match analysis.">
-
-    <title>BOAZ FOOTBALL - Football Predictions</title>
-
-    <!-- BOAZ FOOTBALL APP CONNECTION -->
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" href="./boaz-icon.svg" type="image/svg+xml">
-
-    <!-- WEBSITE DESIGN -->
-    <link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+html,body{
+ margin:0;padding:0;
+ background:#080d18!important;
+ color:#fff!important;
+ font-family:Arial,sans-serif;
+ font-size:18px
+}
+header{
+ background:#101a2b;
+ border-bottom:2px solid #00ff41;
+ text-align:center;padding:22px 10px
+}
+header h1{color:#00ff41;font-size:32px;font-weight:900;margin:0}
+header p{color:#fff}
+main{padding:12px;max-width:950px;margin:auto}
+h2{color:#00ff41;text-align:center}
+#status{text-align:center;color:#69ff8c;font-size:15px}
+.match{
+ background:#142238;
+ border:2px solid #087a35;
+ border-radius:12px;
+ padding:18px;margin:15px 0
+}
+.match h3{
+ color:#fff;font-size:23px;
+ text-align:center;font-weight:900
+}
+.league{color:#00ff41;font-weight:bold}
+.info{color:#69ff8c;font-weight:bold}
+.prediction{
+ border-top:1px solid #087a35;
+ padding-top:12px;color:#69ff8c;
+ font-weight:bold
+}
+.error{color:#ff7777;text-align:center}
+footer{
+ background:#101a2b;text-align:center;
+ padding:25px 10px;
+ border-top:2px solid #00ff41;
+ margin-top:25px
+}
+footer a{color:#00ff41;font-weight:bold}
+button{
+ background:#00ff41;color:#080d18;
+ border:0;padding:12px 20px;
+ border-radius:8px;font-weight:bold;
+ font-size:16px
+}
+</style>
 </head>
 
 <body>
-
-<header class="header">
-    <h1>BOAZ FOOTBALL</h1>
-    <p>Football Predictions | Match Analysis</p>
+<header>
+<h1>BOAZ FOOTBALL</h1>
+<p>Football Predictions | Match Analysis</p>
 </header>
 
-<main class="container">
-
-    <section class="welcome">
-        <h2>WELCOME TO BOAZ FOOTBALL</h2>
-
-        <p>
-            Your destination for football match predictions,
-            correct scores and football analysis.
-        </p>
-    </section>
-
-    <section class="match-card">
-        <h2>Today's Football Predictions</h2>
-
-        <p>
-            Explore football predictions from popular leagues
-            around the world.
-        </p>
-
-        <a href="./prediction.html">
-            VIEW ALL PREDICTIONS
-        </a>
-    </section>
-
-    <section class="match-card">
-        <h2>Our Prediction Markets</h2>
-
-        <p>1X2 Match Predictions</p>
-        <p>Correct Score Predictions</p>
-        <p>Over 1.5 Goals</p>
-        <p>Over 2.5 Goals</p>
-        <p>Both Teams To Score (BTTS)</p>
-    </section>
-
-    <section class="match-card">
-        <h2>Popular Football Leagues</h2>
-
-        <p>English Premier League</p>
-        <p>Spanish La Liga</p>
-        <p>Italian Serie A</p>
-        <p>German Bundesliga</p>
-        <p>French Ligue 1</p>
-        <p>UEFA Champions League</p>
-        <p>UEFA Europa League</p>
-        <p>Dutch Eredivisie</p>
-        <p>Scottish Premiership</p>
-    </section>
-
+<main>
+<h2>⚽ TODAY'S FOOTBALL MATCHES</h2>
+<p id="status">Connecting to football database...</p>
+<div id="matches"></div>
 </main>
 
 <footer>
-    <p><strong>BOAZ FOOTBALL</strong></p>
-
-    <p>Football Predictions | Match Analysis</p>
-
-    <p>Contact Us on WhatsApp</p>
-
-    <p>+256 777 232502</p>
-
-    <a href="https://wa.me/256777232502"
-       target="_blank"
-       rel="noopener noreferrer">
-        CONTACT US ON WHATSAPP
-    </a>
-
-    <p>
-        &copy; 2026 BOAZ FOOTBALL. All rights reserved.
-    </p>
+<p>BOAZ FOOTBALL © 2026</p>
+<p>Football predictions and match analysis</p>
+<p>
+<a href="https://wa.me/256777232502">
+Contact Us on WhatsApp: +256777232502
+</a>
+</p>
 </footer>
 
-<!-- REGISTER BOAZ FOOTBALL SERVICE WORKER -->
 <script>
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./service-worker.js")
-            .then(function () {
-                console.log("BOAZ FOOTBALL app is ready");
-            })
-            .catch(function (error) {
-                console.log("App registration failed:", error);
-            });
-    });
-}
-</script>
+const API="/api/matches";
 
+async function loadMatches(){
+ const container=document.getElementById("matches");
+ const status=document.getElementById("status");
+
+ try{
+  status.textContent="Loading today's matches...";
+
+  const response=await fetch(API);
+  if(!response.ok) throw new Error("API error: "+response.status);
+
+  const data=await response.json();
+  const allMatches=Array.isArray(data)?data:data.matches;
+
+  if(!Array.isArray(allMatches))
+   throw new Error("Unexpected API response format");
+
+  const today=new Date().toISOString().slice(0,10);
+
+  const matches=allMatches.filter(m=>
+   m.utcDate && m.utcDate.slice(0,10)===today
+  );
+
+  container.innerHTML="";
+
+  if(matches.length===0){
+   status.textContent="No matches available for today.";
+   return;
+  }
+
+  matches.forEach(m=>{
+   const home=m.homeTeam?.name||"Home team";
+   const away=m.awayTeam?.name||"Away team";
+   const league=m.competition?.name||"Football";
+   const time=new Date(m.utcDate).toLocaleTimeString(
+    "en-UG",{hour:"2-digit",minute:"2-digit",timeZone:"Africa/Kampala"}
+   );
+
+   const card=document.createElement("div");
+   card.className="match";
+   card.innerHTML=`
+    <div class="league">${league}</div>
+    <h3>${home} vs ${away}</h3>
+    <p class="info">Kick-off: ${time} EAT</p>
+    <div class="prediction">
+    Match analysis: Predictions pending
+    </div>
+   `;
+   container.appendChild(card);
+  });
+
+  status.textContent=matches.length+" matches found today.";
+
+ }catch(error){
+  status.textContent="Unable to load matches.";
+  container.innerHTML=
+   '<p class="error">Could not connect to football data. Please try again later.</p>';
+  console.error(error);
+ }
+}
+
+loadMatches();
+setInterval(loadMatches,300000);
+</script>
 </body>
 </html>
