@@ -58,6 +58,7 @@ footer a{color:#00ff41;font-weight:bold}
 </head>
 
 <body>
+
 <header>
 <h1>BOAZ FOOTBALL</h1>
 <p>Football Predictions | Match Analysis</p>
@@ -65,7 +66,7 @@ footer a{color:#00ff41;font-weight:bold}
 
 <main>
 <h2>⚽ TODAY'S FOOTBALL PREDICTIONS</h2>
-<p id="status">Loading football analysis...</p>
+<p id="status">Loading today's football analysis...</p>
 <div id="matches"></div>
 </main>
 
@@ -80,26 +81,85 @@ Contact Us on WhatsApp: +256777232502
 </footer>
 
 <script>
+
+function ugandaDate(date){
+ return new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Africa/Kampala",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit"
+ }).format(date);
+}
+
+function addError(container,message){
+ const el=document.createElement("p");
+ el.className="error";
+ el.textContent=message;
+ container.appendChild(el);
+}
+
 async function loadMatches(){
+
  const container=document.getElementById("matches");
  const status=document.getElementById("status");
 
  try{
-  const response=await fetch("/api/matches");
-  if(!response.ok) throw new Error("API error "+response.status);
+
+  const response=await fetch("/api/matches",{
+   cache:"no-store"
+  });
+
+  if(!response.ok){
+   throw new Error("API error "+response.status);
+  }
 
   const data=await response.json();
-  if(!Array.isArray(data.matches))
+
+  if(!Array.isArray(data.matches)){
    throw new Error(data.error||"Invalid match data");
+  }
 
   container.replaceChildren();
 
-  if(data.matches.length===0){
-   status.textContent="No matches scheduled today.";
+  const now=new Date();
+  const today=ugandaDate(now);
+
+  // Keep only today's future scheduled matches.
+  const todayMatches=data.matches.filter(m=>{
+
+   if(!m.utcDate) return false;
+
+   const kickoff=new Date(m.utcDate);
+
+   if(isNaN(kickoff.getTime())) return false;
+
+   const matchDay=ugandaDate(kickoff);
+
+   const scheduled=[
+    "SCHEDULED",
+    "TIMED"
+   ];
+
+   return matchDay===today &&
+          kickoff>now &&
+          scheduled.includes(m.status);
+
+  });
+
+  if(todayMatches.length===0){
+
+   status.textContent=
+    "No upcoming scheduled matches today. Check again later.";
+
    return;
   }
 
-  data.matches.forEach(m=>{
+  todayMatches.sort((a,b)=>
+   new Date(a.utcDate)-new Date(b.utcDate)
+  );
+
+  todayMatches.forEach(m=>{
+
    const p=m.prediction;
    const card=document.createElement("div");
    card.className="match";
@@ -112,19 +172,38 @@ async function loadMatches(){
     return el;
    };
 
-   add("div","league",m.competition?.name||"Football");
-   add("h3","",`${m.homeTeam?.name||"Home"} vs ${m.awayTeam?.name||"Away"}`);
+   add(
+    "div",
+    "league",
+    m.competition?.name||"Football"
+   );
+
+   add(
+    "h3",
+    "",
+    `${m.homeTeam?.name||"Home"} vs ${m.awayTeam?.name||"Away"}`
+   );
 
    const time=new Date(m.utcDate).toLocaleTimeString(
     "en-UG",
-    {hour:"2-digit",minute:"2-digit",timeZone:"Africa/Kampala"}
+    {
+     hour:"2-digit",
+     minute:"2-digit",
+     timeZone:"Africa/Kampala"
+    }
    );
+
    add("p","info","Kick-off: "+time+" EAT");
 
    if(!p || !p.available){
-    add("p","warning",
+
+    add(
+     "p",
+     "warning",
      "Statistical prediction unavailable: "+
-     (p?.reason||"Insufficient data"));
+     (p?.reason||"Insufficient data")
+    );
+
     container.appendChild(card);
     return;
    }
@@ -149,42 +228,51 @@ async function loadMatches(){
 
    const score=document.createElement("div");
    score.className="score";
-   score.textContent="Predicted score: "+p.correctScore;
+   score.textContent=
+    "Predicted score: "+p.correctScore;
+
    section.appendChild(score);
 
    const confidence=document.createElement("div");
-   confidence.textContent="Confidence: "+p.confidence;
+   confidence.textContent=
+    "Confidence: "+p.confidence;
+
    section.appendChild(confidence);
 
    const sample=document.createElement("div");
    sample.textContent=
-    "Recent matches analysed: Home "+p.sampleSize.home+
-    " | Away "+p.sampleSize.away;
+    "Recent matches analysed: Home "+
+    (p.sampleSize?.home??0)+
+    " | Away "+
+    (p.sampleSize?.away??0);
+
    section.appendChild(sample);
 
    card.appendChild(section);
    container.appendChild(card);
+
   });
 
   status.textContent=
-   data.count+" matches | Statistical analysis | Uganda time";
+   todayMatches.length+
+   " upcoming matches today | Statistical analysis | Uganda time";
 
  }catch(error){
-  status.textContent="Unable to load predictions.";
+
+  status.textContent=
+   "Unable to load today's predictions.";
+
   container.replaceChildren();
   addError(container,error.message);
- }
-}
 
-function addError(container,message){
- const el=document.createElement("p");
- el.className="error";
- el.textContent=message;
- container.appendChild(el);
+ }
+
 }
 
 loadMatches();
 setInterval(loadMatches,300000);
+
 </script>
+
 </body>
 </html>
