@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d18">
-<meta name="description" content="BOAZ FOOTBALL today's football predictions and analysis">
+<meta name="description" content="BOAZ FOOTBALL live fixtures and football predictions">
 
 <title>BOAZ FOOTBALL - Today's Predictions</title>
 
@@ -19,7 +19,7 @@
 html, body {
     margin: 0;
     background: #080d18 !important;
-    color: #ffffff !important;
+    color: #fff !important;
     font-family: Arial, sans-serif;
     font-size: 17px;
 }
@@ -40,7 +40,7 @@ body { min-height: 100vh; }
     margin: 5px;
 }
 
-.header p { color: #ffffff; }
+.header p { color: #fff; }
 
 .container {
     width: 100%;
@@ -62,7 +62,7 @@ h2 { color: #00ff41 !important; }
 
 .match-card {
     background: #142238 !important;
-    color: #ffffff !important;
+    color: #fff !important;
     border: 2px solid #087a35 !important;
     border-radius: 12px;
     padding: 17px;
@@ -70,14 +70,14 @@ h2 { color: #00ff41 !important; }
 }
 
 .match-card h3 {
-    color: #ffffff !important;
+    color: #fff !important;
     font-size: 21px;
     font-weight: 900;
     margin-top: 0;
 }
 
 .match-card p {
-    color: #ffffff !important;
+    color: #fff !important;
     margin: 8px 0;
 }
 
@@ -112,28 +112,61 @@ h2 { color: #00ff41 !important; }
     line-height: 1.6;
 }
 
+.status {
+    background: #101a2b;
+    border: 1px solid #087a35;
+    padding: 13px;
+    border-radius: 9px;
+    margin: 15px 0;
+    color: #69ff8c;
+    line-height: 1.5;
+}
+
+.error { color: #ff7777 !important; }
+
+button {
+    background: #00ff41;
+    color: #080d18;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    margin: 10px 0;
+}
+
+.home-link {
+    display: inline-block;
+    color: #00ff41 !important;
+    font-weight: 900;
+    padding: 12px;
+    border: 1px solid #00ff41;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
 footer {
     background: #101a2b !important;
     border-top: 2px solid #00ff41;
-    color: #ffffff !important;
+    color: #fff !important;
     text-align: center;
     padding: 25px 12px;
     margin-top: 30px;
 }
 
-footer p { color: #ffffff !important; }
+footer p { color: #fff !important; }
 
-footer a, .home-link {
+footer a {
     display: inline-block;
     color: #00ff41 !important;
     font-weight: 900;
     padding: 12px;
 }
 
-.home-link {
-    border: 1px solid #00ff41;
-    border-radius: 8px;
-    text-decoration: none;
+.small {
+    font-size: 14px;
+    color: #b9c8d8 !important;
 }
 
 </style>
@@ -150,444 +183,39 @@ footer a, .home-link {
 
 <h2>WELCOME TO BOAZ FOOTBALL</h2>
 
-<p>Today's football predictions, correct scores and match analysis.</p>
+<p>Today's football fixtures, predictions and match analysis.</p>
 
 <div class="disclaimer">
-    <strong style="color:#00ff41">SATURDAY 5 DECEMBER 2026</strong>
-    <p>All kickoff times are Uganda time (EAT).</p>
-    <p>Probabilities are independent estimates, not guaranteed outcomes or bookmaker odds.</p>
+    <strong style="color:#00ff41">TODAY'S FOOTBALL</strong>
+    <p id="todayDate">Loading date...</p>
+    <p>All kickoff times are displayed in Uganda time (EAT).</p>
+    <p>Predictions are statistical baseline estimates, not guaranteed results or bookmaker odds.</p>
 </div>
 
-<!-- ENGLISH PREMIER LEAGUE -->
-
-<div class="section-title">ENGLISH PREMIER LEAGUE</div>
-
-<div class="match-card">
-<h3>Chelsea vs Liverpool</h3>
-<p class="kickoff">Kickoff: 3:30 PM</p>
-<p class="prediction">Prediction: Over 2.5 Goals</p>
-<p>Probability: <span class="probability">64%</span></p>
-<p>Correct Score: <span class="score">2-2</span></p>
+<div class="status" id="apiStatus">
+    Connecting to BOAZ FOOTBALL Cloudflare API...
 </div>
 
-<div class="match-card">
-<h3>Aston Villa vs Crystal Palace</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">58%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
+<button onclick="loadMatches()">REFRESH MATCHES</button>
 
-<div class="match-card">
-<h3>Bournemouth vs Hull City</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Bournemouth Win</p>
-<p>Probability: <span class="probability">68%</span></p>
-<p>Correct Score: <span class="score">2-0</span></p>
-</div>
-
-<div class="match-card">
-<h3>Leeds United vs Ipswich Town</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Leeds United Win</p>
-<p>Probability: <span class="probability">66%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Manchester United vs Coventry City</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Over 2.5 Goals</p>
-<p>Probability: <span class="probability">65%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Nottingham Forest vs Brighton</h3>
-<p class="kickoff">Kickoff: 8:30 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">53%</span></p>
-<p>Correct Score: <span class="score">1-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Brentford vs Manchester City</h3>
-<p class="kickoff">Kickoff: 11:00 PM</p>
-<p class="prediction">Prediction: Over 2.5 Goals</p>
-<p>Probability: <span class="probability">62%</span></p>
-<p>Correct Score: <span class="score">1-2</span></p>
-</div>
-
-<!-- LA LIGA -->
-
-<div class="section-title">SPANISH LA LIGA</div>
-
-<div class="match-card">
-<h3>Racing Santander vs Deportivo La Coruña</h3>
-<p class="kickoff">Kickoff: 4:00 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">56%</span></p>
-<p>Correct Score: <span class="score">1-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Rayo Vallecano vs Levante</h3>
-<p class="kickoff">Kickoff: 6:15 PM</p>
-<p class="prediction">Prediction: Rayo Vallecano Win</p>
-<p>Probability: <span class="probability">58%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Villarreal vs Real Sociedad</h3>
-<p class="kickoff">Kickoff: 8:30 PM</p>
-<p class="prediction">Prediction: Over 1.5 Goals</p>
-<p>Probability: <span class="probability">73%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Barcelona vs Celta Vigo</h3>
-<p class="kickoff">Kickoff: 11:00 PM</p>
-<p class="prediction">Prediction: Barcelona Win</p>
-<p>Probability: <span class="probability">72%</span></p>
-<p>Correct Score: <span class="score">3-1</span></p>
-</div>
-
-<!-- SERIE A -->
-
-<div class="section-title">ITALIAN SERIE A</div>
-
-<div class="match-card">
-<h3>Monza vs Como</h3>
-<p class="kickoff">Kickoff: 5:00 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">55%</span></p>
-<p>Correct Score: <span class="score">1-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Frosinone vs Inter Milan</h3>
-<p class="kickoff">Kickoff: 8:00 PM</p>
-<p class="prediction">Prediction: Inter Milan Win</p>
-<p>Probability: <span class="probability">74%</span></p>
-<p>Correct Score: <span class="score">0-2</span></p>
-</div>
-
-<div class="match-card">
-<h3>Napoli vs Lecce</h3>
-<p class="kickoff">Kickoff: 10:45 PM</p>
-<p class="prediction">Prediction: Napoli Win</p>
-<p>Probability: <span class="probability">69%</span></p>
-<p>Correct Score: <span class="score">2-0</span></p>
-</div>
-
-<!-- BUNDESLIGA -->
-
-<div class="section-title">GERMAN BUNDESLIGA</div>
-
-<div class="match-card">
-<h3>RB Leipzig vs Mainz</h3>
-<p class="kickoff">Kickoff: 5:30 PM</p>
-<p class="prediction">Prediction: Over 2.5 Goals</p>
-<p>Probability: <span class="probability">68%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Bayer Leverkusen vs Borussia Monchengladbach</h3>
-<p class="kickoff">Kickoff: 5:30 PM</p>
-<p class="prediction">Prediction: Leverkusen Win</p>
-<p>Probability: <span class="probability">67%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Freiburg vs Hoffenheim</h3>
-<p class="kickoff">Kickoff: 5:30 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">60%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Augsburg vs FC Cologne</h3>
-<p class="kickoff">Kickoff: 5:30 PM</p>
-<p class="prediction">Prediction: Over 1.5 Goals</p>
-<p>Probability: <span class="probability">72%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Union Berlin vs Hamburger SV</h3>
-<p class="kickoff">Kickoff: 5:30 PM</p>
-<p class="prediction">Prediction: Under 3.5 Goals</p>
-<p>Probability: <span class="probability">67%</span></p>
-<p>Correct Score: <span class="score">1-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Eintracht Frankfurt vs Werder Bremen</h3>
-<p class="kickoff">Kickoff: 8:30 PM</p>
-<p class="prediction">Prediction: Over 2.5 Goals</p>
-<p>Probability: <span class="probability">65%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<!-- LIGUE 1 -->
-
-<div class="section-title">FRENCH LIGUE 1</div>
-
-<div class="match-card">
-<h3>Lille vs Auxerre</h3>
-<p class="kickoff">Kickoff: 7:15 PM</p>
-<p class="prediction">Prediction: Lille Win</p>
-<p>Probability: <span class="probability">67%</span></p>
-<p>Correct Score: <span class="score">2-0</span></p>
-</div>
-
-<div class="match-card">
-<h3>Lens vs Le Havre</h3>
-<p class="kickoff">Kickoff: 10:45 PM</p>
-<p class="prediction">Prediction: Lens Win</p>
-<p>Probability: <span class="probability">70%</span></p>
-<p>Correct Score: <span class="score">2-0</span></p>
-</div>
-
-<div class="match-card">
-<h3>Monaco vs Angers</h3>
-<p class="kickoff">Kickoff: 10:45 PM</p>
-<p class="prediction">Prediction: Monaco Win</p>
-<p>Probability: <span class="probability">76%</span></p>
-<p>Correct Score: <span class="score">2-0</span></p>
-</div>
-
-<div class="match-card">
-<h3>Paris FC vs Le Mans</h3>
-<p class="kickoff">Kickoff: 10:45 PM</p>
-<p class="prediction">Prediction: Paris FC Win</p>
-<p>Probability: <span class="probability">60%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Strasbourg vs Lorient</h3>
-<p class="kickoff">Kickoff: 10:45 PM</p>
-<p class="prediction">Prediction: Over 1.5 Goals</p>
-<p>Probability: <span class="probability">70%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<!-- EREDIVISIE -->
-
-<div class="section-title">DUTCH EREDIVISIE</div>
-
-<div class="match-card">
-<h3>Willem II vs Feyenoord</h3>
-<p class="kickoff">Kickoff: 6:30 PM</p>
-<p class="prediction">Prediction: Feyenoord Win</p>
-<p>Probability: <span class="probability">70%</span></p>
-<p>Correct Score: <span class="score">1-3</span></p>
-</div>
-
-<div class="match-card">
-<h3>Sparta Rotterdam vs NEC Nijmegen</h3>
-<p class="kickoff">Kickoff: 8:45 PM</p>
-<p class="prediction">Prediction: Over 2.5 Goals</p>
-<p>Probability: <span class="probability">62%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>AZ Alkmaar vs PSV Eindhoven</h3>
-<p class="kickoff">Kickoff: 10:00 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">68%</span></p>
-<p>Correct Score: <span class="score">1-2</span></p>
-</div>
-
-<div class="match-card">
-<h3>Fortuna Sittard vs PEC Zwolle</h3>
-<p class="kickoff">Kickoff: 11:00 PM</p>
-<p class="prediction">Prediction: Over 1.5 Goals</p>
-<p>Probability: <span class="probability">69%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<!-- PORTUGAL -->
-
-<div class="section-title">PORTUGUESE PRIMEIRA LIGA</div>
-
-<div class="match-card">
-<h3>Nacional vs Benfica</h3>
-<p class="kickoff">Kickoff: 6:30 PM</p>
-<p class="prediction">Prediction: Benfica Win</p>
-<p>Probability: <span class="probability">72%</span></p>
-<p>Correct Score: <span class="score">0-2</span></p>
-</div>
-
-<div class="match-card">
-<h3>Santa Clara vs FC Porto</h3>
-<p class="kickoff">Kickoff: 9:00 PM</p>
-<p class="prediction">Prediction: FC Porto Win</p>
-<p>Probability: <span class="probability">70%</span></p>
-<p>Correct Score: <span class="score">0-2</span></p>
-</div>
-
-<div class="match-card">
-<h3>Braga vs Arouca</h3>
-<p class="kickoff">Kickoff: 11:30 PM</p>
-<p class="prediction">Prediction: Braga Win</p>
-<p>Probability: <span class="probability">68%</span></p>
-<p>Correct Score: <span class="score">2-0</span></p>
-</div>
-
-<!-- TURKEY -->
-
-<div class="section-title">TURKISH SUPER LIG</div>
-
-<div class="match-card">
-<h3>Konyaspor vs Gaziantep</h3>
-<p class="kickoff">Kickoff: 1:30 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">54%</span></p>
-<p>Correct Score: <span class="score">1-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Amedspor vs Alanyaspor</h3>
-<p class="kickoff">Kickoff: 4:00 PM</p>
-<p class="prediction">Prediction: Over 1.5 Goals</p>
-<p>Probability: <span class="probability">66%</span></p>
-<p>Correct Score: <span class="score">1-2</span></p>
-</div>
-
-<div class="match-card">
-<h3>Basaksehir vs Fenerbahce</h3>
-<p class="kickoff">Kickoff: 7:00 PM</p>
-<p class="prediction">Prediction: Fenerbahce Win</p>
-<p>Probability: <span class="probability">61%</span></p>
-<p>Correct Score: <span class="score">1-2</span></p>
-</div>
-
-<!-- SCOTLAND -->
-
-<div class="section-title">SCOTTISH PREMIERSHIP</div>
-
-<div class="match-card">
-<h3>Aberdeen vs Dundee United</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Over 1.5 Goals</p>
-<p>Probability: <span class="probability">65%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Celtic vs St Johnstone</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Celtic Win</p>
-<p>Probability: <span class="probability">77%</span></p>
-<p>Correct Score: <span class="score">3-0</span></p>
-</div>
-
-<div class="match-card">
-<h3>Dundee FC vs Falkirk</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Over 1.5 Goals</p>
-<p>Probability: <span class="probability">63%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>Motherwell vs Kilmarnock</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Over 1.5 Goals</p>
-<p>Probability: <span class="probability">62%</span></p>
-<p>Correct Score: <span class="score">2-1</span></p>
-</div>
-
-<div class="match-card">
-<h3>St Mirren vs Hearts</h3>
-<p class="kickoff">Kickoff: 8:30 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">57%</span></p>
-<p>Correct Score: <span class="score">1-2</span></p>
-</div>
-
-<!-- NORWAY -->
-
-<div class="section-title">NORWEGIAN ELITESERIEN</div>
-
-<div class="match-card">
-<h3>Aalesund vs Bodø/Glimt</h3>
-<p class="kickoff">Kickoff: 6:00 PM</p>
-<p class="prediction">Prediction: Bodø/Glimt Win</p>
-<p>Probability: <span class="probability">69%</span></p>
-<p>Correct Score: <span class="score">1-3</span></p>
-</div>
-
-<div class="match-card">
-<h3>Vålerenga vs Rosenborg</h3>
-<p class="kickoff">Kickoff: 8:00 PM</p>
-<p class="prediction">Prediction: Both Teams To Score - YES</p>
-<p>Probability: <span class="probability">58%</span></p>
-<p>Correct Score: <span class="score">1-1</span></p>
-</div>
-
-<!-- AJAX / CLUB BRUGGE / VIKING -->
-
-<div class="section-title">OTHER REQUESTED CLUBS</div>
-
-<div class="match-card">
-<h3>Ajax</h3>
-<p>No fixture listed for Ajax today.</p>
-<p class="prediction">Next listed fixture: Ajax vs FC Utrecht</p>
-<p class="kickoff">6 December · 7:30 PM EAT</p>
-</div>
-
-<div class="match-card">
-<h3>Club Brugge</h3>
-<p>No fixture listed for Club Brugge today.</p>
-<p class="prediction">Upcoming European fixture: Napoli vs Club Brugge</p>
-<p class="kickoff">8 December · 11:00 PM EAT</p>
-</div>
-
-<div class="match-card">
-<h3>Viking FK</h3>
-<p>No fixture listed for Viking FK today.</p>
-<p class="prediction">Upcoming fixture: Viking vs Feyenoord</p>
-<p class="kickoff">8 December · 8:45 PM EAT</p>
-</div>
-
-<!-- UEFA -->
-
-<div class="section-title">UEFA CHAMPIONS LEAGUE</div>
-<div class="match-card">
-<h3>European Fixtures</h3>
-<p>No Champions League matches scheduled for 5 December.</p>
-<p>Upcoming: Napoli vs Club Brugge — 8 December.</p>
-</div>
-
-<div class="section-title">UEFA EUROPA LEAGUE</div>
-<div class="match-card">
-<h3>European Fixtures</h3>
-<p>No Europa League matches scheduled for 5 December.</p>
-</div>
-
-<div class="section-title">UEFA CONFERENCE LEAGUE</div>
-<div class="match-card">
-<h3>European Fixtures</h3>
-<p>No Conference League matches scheduled for 5 December.</p>
+<div id="matchesContainer">
+    <p>Loading football fixtures...</p>
 </div>
 
 <section class="match-card">
-<h2>BOAZ FOOTBALL PREDICTION MARKETS</h2>
-<p>1X2 Match Predictions</p>
-<p>Correct Score Predictions</p>
-<p>Over 1.5 Goals</p>
-<p>Over 2.5 Goals</p>
-<p>Both Teams To Score (BTTS)</p>
+    <h2>BOAZ FOOTBALL PREDICTION MARKETS</h2>
+    <p>1X2 Match Predictions</p>
+    <p>Correct Score Predictions</p>
+    <p>Over 1.5 Goals</p>
+    <p>Over 2.5 Goals</p>
+    <p>Both Teams To Score (BTTS)</p>
 </section>
+
+<div class="disclaimer">
+    <strong style="color:#00ff41">IMPORTANT INFORMATION</strong>
+    <p>Fixture information is retrieved from the football API. Statistical estimates use a simple baseline model and do not incorporate individual team form, injuries or confirmed lineups.</p>
+    <p>Always check the latest team news before making decisions.</p>
+</div>
 
 <p>
 <a class="home-link" href="./index.html">BACK TO HOME</a>
@@ -596,16 +224,313 @@ footer a, .home-link {
 </main>
 
 <footer>
-<p><strong>BOAZ FOOTBALL</strong></p>
-<p>Football Predictions | Match Analysis</p>
-<p>Contact Us on WhatsApp</p>
-<p>+256 777 232502</p>
-<a href="https://wa.me/256777232502"
-target="_blank" rel="noopener noreferrer">
-CONTACT US ON WHATSAPP
-</a>
-<p>&copy; 2026 BOAZ FOOTBALL. All rights reserved.</p>
+    <p><strong>BOAZ FOOTBALL</strong></p>
+    <p>Football Predictions | Match Analysis</p>
+    <p>Contact Us on WhatsApp</p>
+    <p>+256 777 232502</p>
+    <a href="https://wa.me/256777232502"
+       target="_blank" rel="noopener noreferrer">
+       CONTACT US ON WHATSAPP
+    </a>
+    <p>&copy; 2026 BOAZ FOOTBALL. All rights reserved.</p>
 </footer>
+
+<script>
+
+// BOAZ FOOTBALL API
+const API_URL = "/api/matches";
+
+// Uganda date and time
+function ugandaDate(date = new Date()) {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Kampala",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(date);
+}
+
+function displayDate() {
+    document.getElementById("todayDate").textContent =
+        new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Africa/Kampala",
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }).format(new Date());
+}
+
+// Convert fixture time to Uganda time
+function kickoffTime(date) {
+    return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Kampala",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    }).format(new Date(date));
+}
+
+// Convert competition to display name
+function competitionName(match) {
+    return match.competition?.name ||
+           match.competition?.code ||
+           "OTHER COMPETITION";
+}
+
+// Simple Poisson probability calculation
+function poisson(lambda, goals) {
+    let factorial = 1;
+
+    for (let i = 2; i <= goals; i++) {
+        factorial *= i;
+    }
+
+    return Math.exp(-lambda) *
+           Math.pow(lambda, goals) / factorial;
+}
+
+// Baseline estimates, not team-specific form predictions
+function analyseMatch() {
+    const homeGoals = 1.35;
+    const awayGoals = 1.10;
+
+    let homeWin = 0;
+    let draw = 0;
+    let awayWin = 0;
+    let over15 = 0;
+    let over25 = 0;
+    let btts = 0;
+    let bestScore = "1-1";
+    let bestProbability = 0;
+
+    for (let h = 0; h <= 7; h++) {
+        for (let a = 0; a <= 7; a++) {
+
+            const probability =
+                poisson(homeGoals, h) *
+                poisson(awayGoals, a);
+
+            if (h > a) homeWin += probability;
+            else if (h === a) draw += probability;
+            else awayWin += probability;
+
+            if (h + a >= 2) over15 += probability;
+            if (h + a >= 3) over25 += probability;
+            if (h > 0 && a > 0) btts += probability;
+
+            if (probability > bestProbability) {
+                bestProbability = probability;
+                bestScore = h + "-" + a;
+            }
+        }
+    }
+
+    const markets = [
+        { name: "Home Win", value: homeWin },
+        { name: "Draw", value: draw },
+        { name: "Away Win", value: awayWin },
+        { name: "Over 1.5 Goals", value: over15 },
+        { name: "Over 2.5 Goals", value: over25 },
+        { name: "BTTS - YES", value: btts }
+    ];
+
+    markets.sort((a, b) => b.value - a.value);
+
+    return {
+        prediction: markets[0].name,
+        probability: Math.round(markets[0].value * 100),
+        score: bestScore,
+        over15: Math.round(over15 * 100),
+        over25: Math.round(over25 * 100),
+        btts: Math.round(btts * 100)
+    };
+}
+
+// Create match card
+function createMatchCard(match) {
+
+    const home = match.homeTeam?.name || "Home Team";
+    const away = match.awayTeam?.name || "Away Team";
+    const analysis = analyseMatch();
+
+    const kickoff = match.utcDate ?
+        kickoffTime(match.utcDate) : "Time unavailable";
+
+    const date = match.utcDate ?
+        new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Africa/Kampala",
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }).format(new Date(match.utcDate)) : "";
+
+    const card = document.createElement("div");
+    card.className = "match-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = home + " vs " + away;
+
+    const league = document.createElement("p");
+    league.className = "kickoff";
+    league.textContent = competitionName(match);
+
+    const time = document.createElement("p");
+    time.className = "kickoff";
+    time.textContent = date + " | " + kickoff + " EAT";
+
+    const prediction = document.createElement("p");
+    prediction.className = "prediction";
+    prediction.textContent = "Baseline prediction: " + analysis.prediction;
+
+    const probability = document.createElement("p");
+    probability.innerHTML =
+        'Probability: <span class="probability">' +
+        analysis.probability + '%</span>';
+
+    const score = document.createElement("p");
+    score.innerHTML =
+        'Correct Score Estimate: <span class="score">' +
+        analysis.score + '</span>';
+
+    const markets = document.createElement("p");
+    markets.textContent =
+        "Over 1.5: " + analysis.over15 + "% | " +
+        "Over 2.5: " + analysis.over25 + "% | " +
+        "BTTS: " + analysis.btts + "%";
+
+    const note = document.createElement("p");
+    note.className = "small";
+    note.textContent =
+        "Generic baseline estimate; not adjusted for either team's form.";
+
+    card.append(
+        heading, league, time, prediction,
+        probability, score, markets, note
+    );
+
+    return card;
+}
+
+// Load real fixtures from Cloudflare
+async function loadMatches() {
+
+    const status = document.getElementById("apiStatus");
+    const container = document.getElementById("matchesContainer");
+
+    status.className = "status";
+    status.textContent = "Connecting to Cloudflare...";
+    container.replaceChildren();
+
+    try {
+
+        const response = await fetch(API_URL + "?_=" + Date.now(), {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Cloudflare API returned HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (data.error) {
+            throw new Error(data.error);
+        }
+
+        const matches = Array.isArray(data) ?
+            data : data.matches;
+
+        if (!Array.isArray(matches)) {
+            throw new Error("The API did not return a valid matches array.");
+        }
+
+        const today = ugandaDate();
+        const tomorrowDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        const tomorrow = ugandaDate(tomorrowDate);
+
+        // Only scheduled matches today or tomorrow.
+        // Exclude live, postponed and completed matches.
+        const upcoming = matches.filter(match => {
+
+            if (!match.utcDate) return false;
+
+            const matchDate = ugandaDate(new Date(match.utcDate));
+
+            const status = match.status || "";
+
+            const allowedStatuses = [
+                "SCHEDULED",
+                "TIMED"
+            ];
+
+            return (
+                (matchDate === today || matchDate === tomorrow) &&
+                allowedStatuses.includes(status)
+            );
+        });
+
+        upcoming.sort((a, b) =>
+            new Date(a.utcDate) - new Date(b.utcDate)
+        );
+
+        if (upcoming.length === 0) {
+            status.textContent =
+                "API connected successfully, but no scheduled upcoming fixtures were returned for today or tomorrow.";
+
+            return;
+        }
+
+        let currentCompetition = "";
+
+        upcoming.forEach(match => {
+
+            const competition = competitionName(match);
+
+            if (competition !== currentCompetition) {
+                currentCompetition = competition;
+
+                const section = document.createElement("div");
+                section.className = "section-title";
+                section.textContent = competition;
+
+                container.appendChild(section);
+            }
+
+            container.appendChild(createMatchCard(match));
+        });
+
+        status.textContent =
+            "CONNECTED SUCCESSFULLY | " +
+            upcoming.length +
+            " upcoming matches loaded from Cloudflare.";
+
+    } catch (error) {
+
+        status.className = "status error";
+        status.textContent =
+            "Unable to load fixtures: " + error.message +
+            ". Check your Cloudflare API deployment.";
+
+        const message = document.createElement("p");
+        message.textContent =
+            "No old or manually entered fixtures are being displayed.";
+
+        container.appendChild(message);
+    }
+}
+
+displayDate();
+loadMatches();
+
+// Refresh fixtures every 5 minutes
+setInterval(loadMatches, 5 * 60 * 1000);
+
+</script>
 
 </body>
 </html>
