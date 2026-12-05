@@ -95,5 +95,20 @@
     </p>
 </footer>
 
+<!-- REGISTER BOAZ FOOTBALL SERVICE WORKER -->
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(function () {
+                console.log("BOAZ FOOTBALL app is ready");
+            })
+            .catch(function (error) {
+                console.log("App registration failed:", error);
+            });
+    });
+}
+</script>
+
 </body>
 </html>
