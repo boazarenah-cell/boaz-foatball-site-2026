@@ -4,14 +4,29 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/matches") {
+
       if (!env.FOOTBALL_API_KEY) {
         return json({ error: "Football API key is missing" }, 500);
       }
 
       try {
-        const today = new Date(
-          Date.now() + 3 * 60 * 60 * 1000
-        ).toISOString().slice(0, 10);
+
+        // Get the correct date in Uganda.
+        function ugandaDate(date = new Date()) {
+          const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Africa/Kampala",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          }).formatToParts(date);
+
+          const values = {};
+          parts.forEach(p => values[p.type] = p.value);
+
+          return `${values.year}-${values.month}-${values.day}`;
+        }
+
+        const today = ugandaDate();
 
         const shiftDate = (date, days) => {
           const d = new Date(date + "T12:00:00Z");
@@ -19,53 +34,56 @@ export default {
           return d.toISOString().slice(0, 10);
         };
 
+        // Always request fresh data from football-data.org.
         const apiFetch = async (path) => {
+
           const response = await fetch(
             "https://api.football-data.org/v4" + path,
             {
               headers: {
                 "X-Auth-Token": env.FOOTBALL_API_KEY
-              },
-              cf: {
-                cacheTtl: 300,
-                cacheEverything: true
               }
             }
           );
 
           if (!response.ok) {
-            throw new Error("Football API error: " + response.status);
+            throw new Error(
+              "Football API error: " + response.status
+            );
           }
 
           return response.json();
         };
 
-        // Today's fixtures
+        // Request today's fixtures using exact date boundaries.
         const todayData = await apiFetch(
-          "/matches?date=" + today
+          "/matches?dateFrom=" + today +
+          "&dateTo=" + today
         );
 
-        // Recent completed matches for team statistics
+        // Fetch recent completed matches for statistics.
         const historyData = await apiFetch(
           "/matches?dateFrom=" +
           shiftDate(today, -60) +
           "&dateTo=" +
-          shiftDate(today, -1) +
-          "&limit=500"
+          shiftDate(today, -1)
         );
 
         const history = (historyData.matches || []).filter(m =>
           m.status === "FINISHED" &&
-          m.score?.fullTime?.home !== null &&
-          m.score?.fullTime?.away !== null
+          typeof m.score?.fullTime?.home === "number" &&
+          typeof m.score?.fullTime?.away === "number"
         );
 
         function teamStats(teamId, beforeDate) {
+
           const games = history
             .filter(m =>
               m.utcDate < beforeDate &&
-              (m.homeTeam.id === teamId ||
-               m.awayTeam.id === teamId)
+              (
+                m.homeTeam?.id === teamId ||
+                m.awayTeam?.id === teamId
+              )
             )
             .sort((a, b) =>
               new Date(b.utcDate) - new Date(a.utcDate)
@@ -76,6 +94,7 @@ export default {
           let ga = 0;
 
           games.forEach(m => {
+
             const home = m.homeTeam.id === teamId;
 
             gf += home
@@ -85,6 +104,7 @@ export default {
             ga += home
               ? m.score.fullTime.away
               : m.score.fullTime.home;
+
           });
 
           if (games.length < 3) return null;
@@ -97,6 +117,7 @@ export default {
         }
 
         function poisson(lambda, goals) {
+
           let p = Math.exp(-lambda);
 
           for (let i = 1; i <= goals; i++) {
@@ -107,6 +128,7 @@ export default {
         }
 
         function analyse(match) {
+
           const homeId = match.homeTeam?.id;
           const awayId = match.awayTeam?.id;
 
@@ -144,10 +166,16 @@ export default {
 
           let h = 0, d = 0, a = 0;
           let over15 = 0, over25 = 0, btts = 0;
-          let best = { probability: -1, home: 0, away: 0 };
+
+          let best = {
+            probability: -1,
+            home: 0,
+            away: 0
+          };
 
           for (let x = 0; x <= 8; x++) {
             for (let y = 0; y <= 8; y++) {
+
               const p = hp[x] * ap[y];
 
               if (x > y) h += p;
@@ -160,13 +188,17 @@ export default {
 
               if (x <= 5 && y <= 5 &&
                   p > best.probability) {
-                best = { probability: p, home: x, away: y };
+
+                best = {
+                  probability: p,
+                  home: x,
+                  away: y
+                };
               }
             }
           }
 
-          const percent = n =>
-            Math.round(n * 100);
+          const percent = n => Math.round(n * 100);
 
           return {
             available: true,
@@ -176,36 +208,68 @@ export default {
             over15: percent(over15),
             over25: percent(over25),
             btts: percent(btts),
-            correctScore: best.home + "-" + best.away,
-            expectedHomeGoals: Number(homeGoals.toFixed(2)),
-            expectedAwayGoals: Number(awayGoals.toFixed(2)),
+
+            correctScore:
+              best.home + "-" + best.away,
+
+            expectedHomeGoals:
+              Number(homeGoals.toFixed(2)),
+
+            expectedAwayGoals:
+              Number(awayGoals.toFixed(2)),
+
             sampleSize: {
               home: home.played,
               away: away.played
             },
-            confidence: Math.min(home.played, away.played) >= 5
-              ? "Medium"
-              : "Low"
+
+            confidence:
+              Math.min(home.played, away.played) >= 5
+                ? "Medium"
+                : "Low"
           };
         }
 
-        const matches = (todayData.matches || []).map(match => ({
-          ...match,
-          prediction: analyse(match)
-        }));
+        // Strictly reject matches outside today's Uganda date.
+        const matches = (todayData.matches || [])
+          .filter(match => {
+
+            if (!match.utcDate) return false;
+
+            const kickoff = new Date(match.utcDate);
+
+            if (isNaN(kickoff.getTime())) return false;
+
+            return (
+              ugandaDate(kickoff) === today &&
+              ["SCHEDULED", "TIMED"].includes(match.status)
+            );
+
+          })
+          .sort((a, b) =>
+            new Date(a.utcDate) - new Date(b.utcDate)
+          )
+          .map(match => ({
+            ...match,
+            prediction: analyse(match)
+          }));
 
         return json({
           date: today,
+          timezone: "Africa/Kampala",
           count: matches.length,
           matches,
           source: "football-data.org",
-          disclaimer: "Predictions are statistical estimates, not guarantees."
+          disclaimer:
+            "Predictions are statistical estimates, not guarantees."
         });
 
       } catch (error) {
+
         return json({
           error: error.message
         }, 502);
+
       }
     }
 
@@ -214,12 +278,14 @@ export default {
 };
 
 function json(data, status = 200) {
+
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
-      "Cache-Control": "public, max-age=300"
+      "Cache-Control": "no-store, no-cache, must-revalidate"
     }
   });
+
 }
