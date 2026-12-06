@@ -3,367 +3,353 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // API endpoint
-    if (url.pathname === "/api/matches") {
-
-      if (request.method === "OPTIONS") {
-        return new Response(null, {
-          status: 204,
-          headers: corsHeaders()
-        });
+    // Allow normal website files to load.
+    if (url.pathname !== "/api/matches") {
+      if (env.ASSETS) {
+        return env.ASSETS.fetch(request);
       }
 
-      if (request.method !== "GET") {
-        return json({ error: "Method not allowed" }, 405);
-      }
+      return new Response("BOAZ FOOTBALL is running.", {
+        status: 200
+      });
+    }
 
-      if (!env.FOOTBALL_API_KEY) {
-        return json({
-          error: "Football API key is missing"
-        }, 500);
-      }
+    // Handle browser CORS checks.
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders()
+      });
+    }
 
-      try {
-        // Uganda date
-        function ugandaDate(date = new Date()) {
-          const parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "Africa/Kampala",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit"
-          }).formatToParts(date);
+    if (request.method !== "GET") {
+      return json({
+        error: "Method not allowed"
+      }, 405);
+    }
 
-          const values = {};
-          parts.forEach(p => values[p.type] = p.value);
+    // Check that the football API secret exists.
+    if (!env.FOOTBALL_API_KEY) {
+      return json({
+        error: "Football API key is missing. Add FOOTBALL_API_KEY in Cloudflare."
+      }, 500);
+    }
 
-          return `${values.year}-${values.month}-${values.day}`;
+    try {
+      // Uganda uses East Africa Time (UTC+3).
+      function ugandaDate(date = new Date()) {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Kampala",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(date);
+
+        const values = {};
+        for (const part of parts) {
+          values[part.type] = part.value;
         }
 
-        const today = ugandaDate();
+        return `${values.year}-${values.month}-${values.day}`;
+      }
 
-        function shiftDate(date, days) {
-          const d = new Date(date + "T12:00:00Z");
-          d.setUTCDate(d.getUTCDate() + days);
-          return d.toISOString().slice(0, 10);
-        }
+      function shiftDate(dateString, days) {
+        const date = new Date(`${dateString}T12:00:00Z`);
+        date.setUTCDate(date.getUTCDate() + days);
+        return date.toISOString().slice(0, 10);
+      }
 
-        // Football-data.org API request
-        async function apiFetch(path) {
-          const response = await fetch(
-            "https://api.football-data.org/v4" + path,
-            {
-              headers: {
-                "X-Auth-Token": env.FOOTBALL_API_KEY
-              }
+      const today = ugandaDate();
+      const tomorrow = shiftDate(today, 1);
+      const historyStart = shiftDate(today, -120);
+      const yesterday = shiftDate(today, -1);
+
+      // Request football-data.org.
+      async function apiFetch(path) {
+        const response = await fetch(
+          `https://api.football-data.org/v4${path}`,
+          {
+            method: "GET",
+            headers: {
+              "X-Auth-Token": env.FOOTBALL_API_KEY,
+              "Accept": "application/json"
             }
-          );
-
-          const body = await response.text();
-
-          if (!response.ok) {
-            throw new Error(
-              "Football API error " +
-              response.status + ": " +
-              body.slice(0, 300)
-            );
           }
-
-          try {
-            return JSON.parse(body);
-          } catch {
-            throw new Error("Football API returned invalid JSON");
-          }
-        }
-
-        // Get today's fixtures
-        const todayData = await apiFetch(
-          "/matches?dateFrom=" + today +
-          "&dateTo=" + shiftDate(today, 1) +
-          "&limit=500"
         );
 
-        const todayFixtures = todayData.matches || [];
+        if (!response.ok) {
+          const message = await response.text();
 
-        // Use today's competition codes to find relevant history
-        const competitionCodes = [
-          ...new Set(
-            todayFixtures
-              .map(m => m.competition?.code)
-              .filter(Boolean)
-          )
-        ];
-
-        // Get 120 days of completed matches.
-        // dateTo is exclusive, so today includes yesterday's results.
-        const historyParams = new URLSearchParams({
-          dateFrom: shiftDate(today, -120),
-          dateTo: today,
-          status: "FINISHED",
-          limit: "500"
-        });
-
-        if (competitionCodes.length > 0) {
-          historyParams.set(
-            "competitions",
-            competitionCodes.join(",")
+          throw new Error(
+            `Football API error (${response.status}): ${message.slice(0, 300)}`
           );
         }
+
+        return response.json();
+      }
+
+      // Get today's and tomorrow's fixtures.
+      const fixtureData = await apiFetch(
+        `/matches?dateFrom=${today}&dateTo=${tomorrow}&limit=500`
+      );
+
+      const fixtures = Array.isArray(fixtureData.matches)
+        ? fixtureData.matches
+        : [];
+
+      // Find the competitions represented in the fixtures.
+      const competitionCodes = [
+        ...new Set(
+          fixtures
+            .map(match => match.competition?.code)
+            .filter(Boolean)
+        )
+      ];
+
+      // Get recent completed matches for those competitions.
+      let history = [];
+
+      if (competitionCodes.length > 0) {
+        const competitionQuery = encodeURIComponent(
+          competitionCodes.join(",")
+        );
 
         const historyData = await apiFetch(
-          "/matches?" + historyParams.toString()
+          `/matches?dateFrom=${historyStart}&dateTo=${yesterday}&status=FINISHED&competitions=${competitionQuery}&limit=500`
         );
 
-        const history = (historyData.matches || []).filter(m =>
-          m.status === "FINISHED" &&
-          typeof m.score?.fullTime?.home === "number" &&
-          typeof m.score?.fullTime?.away === "number"
-        );
+        history = Array.isArray(historyData.matches)
+          ? historyData.matches
+          : [];
+      }
 
-        // Find each team's recent completed matches
-        function teamStats(teamId, beforeDate) {
-          const games = history
-            .filter(m =>
-              m.utcDate < beforeDate &&
-              (
-                m.homeTeam?.id === teamId ||
-                m.awayTeam?.id === teamId
-              )
-            )
-            .sort((a, b) =>
-              new Date(b.utcDate) - new Date(a.utcDate)
-            )
-            .slice(0, 5);
-
-          let gf = 0;
-          let ga = 0;
-
-          games.forEach(m => {
-            const isHome = m.homeTeam.id === teamId;
-
-            gf += isHome
-              ? m.score.fullTime.home
-              : m.score.fullTime.away;
-
-            ga += isHome
-              ? m.score.fullTime.away
-              : m.score.fullTime.home;
-          });
-
-          return {
-            played: games.length,
-            gf: games.length ? gf / games.length : 0,
-            ga: games.length ? ga / games.length : 0
-          };
-        }
-
-        // Poisson probability calculation
-        function poisson(lambda, goals) {
-          let probability = Math.exp(-lambda);
-
-          for (let i = 1; i <= goals; i++) {
-            probability *= lambda / i;
-          }
-
-          return probability;
-        }
-
-        // Analyse a fixture
-        function analyse(match) {
-          const homeId = match.homeTeam?.id;
-          const awayId = match.awayTeam?.id;
-
-          if (!homeId || !awayId) {
-            return {
-              available: false,
-              reason: "Team information unavailable"
-            };
-          }
-
-          const home = teamStats(homeId, match.utcDate);
-          const away = teamStats(awayId, match.utcDate);
-
-          if (home.played < 3 || away.played < 3) {
-            return {
-              available: false,
-              reason:
-                "Insufficient recent match data: " +
-                (match.homeTeam?.name || "Home team") +
-                " " + home.played + "/3, " +
-                (match.awayTeam?.name || "Away team") +
-                " " + away.played + "/3 recent matches"
-            };
-          }
-
-          // Expected goals
-          const base = 1.30;
-
-          const homeGoals = Math.max(0.2, Math.min(
-            3.5,
-            1.45 * (home.gf / base) * (away.ga / base)
-          ));
-
-          const awayGoals = Math.max(0.2, Math.min(
-            3.5,
-            1.15 * (away.gf / base) * (home.ga / base)
-          ));
-
-          const homeProbabilities = [];
-          const awayProbabilities = [];
-
-          for (let i = 0; i <= 8; i++) {
-            homeProbabilities[i] = poisson(homeGoals, i);
-            awayProbabilities[i] = poisson(awayGoals, i);
-          }
-
-          let homeWin = 0;
-          let draw = 0;
-          let awayWin = 0;
-          let over15 = 0;
-          let over25 = 0;
-          let btts = 0;
-          let total = 0;
-
-          let best = {
-            probability: -1,
-            home: 0,
-            away: 0
-          };
-
-          for (let x = 0; x <= 8; x++) {
-            for (let y = 0; y <= 8; y++) {
-              const p =
-                homeProbabilities[x] *
-                awayProbabilities[y];
-
-              total += p;
-
-              if (x > y) homeWin += p;
-              else if (x === y) draw += p;
-              else awayWin += p;
-
-              if (x + y >= 2) over15 += p;
-              if (x + y >= 3) over25 += p;
-              if (x > 0 && y > 0) btts += p;
-
-              if (p > best.probability) {
-                best = {
-                  probability: p,
-                  home: x,
-                  away: y
-                };
-              }
-            }
-          }
-
-          const percent = n =>
-            Math.round((n / total) * 100);
-
-          return {
-            available: true,
-
-            homeWin: percent(homeWin),
-            draw: percent(draw),
-            awayWin: percent(awayWin),
-
-            over15: percent(over15),
-            over25: percent(over25),
-            btts: percent(btts),
-
-            correctScore:
-              best.home + "-" + best.away,
-
-            expectedHomeGoals:
-              Number(homeGoals.toFixed(2)),
-
-            expectedAwayGoals:
-              Number(awayGoals.toFixed(2)),
-
-            sampleSize: {
-              home: home.played,
-              away: away.played
-            },
-
-            confidence:
-              Math.min(home.played, away.played) >= 5
-                ? "Medium"
-                : "Low"
-          };
-        }
-
-        // Only today's upcoming fixtures in Uganda time
-        const matches = todayFixtures
+      // Get the last five completed matches for a team
+      // before the fixture being analysed.
+      function teamStats(teamId, beforeDate) {
+        const matches = history
           .filter(match => {
-            if (!match.utcDate) return false;
+            if (match.status !== "FINISHED") return false;
 
             const kickoff = new Date(match.utcDate);
+            if (Number.isNaN(kickoff.getTime())) return false;
 
-            return !isNaN(kickoff.getTime()) &&
-              ugandaDate(kickoff) === today &&
-              ["SCHEDULED", "TIMED"].includes(match.status);
+            if (kickoff >= beforeDate) return false;
+
+            return (
+              match.homeTeam?.id === teamId ||
+              match.awayTeam?.id === teamId
+            );
           })
-          .sort((a, b) =>
-            new Date(a.utcDate) - new Date(b.utcDate)
+          .sort(
+            (a, b) =>
+              new Date(b.utcDate) - new Date(a.utcDate)
           )
-          .map(match => ({
-            ...match,
-            prediction: analyse(match)
-          }));
+          .slice(0, 5);
 
-        // API response
-        return json({
-          date: today,
-          timezone: "Africa/Kampala",
-          count: matches.length,
+        let goalsFor = 0;
+        let goalsAgainst = 0;
 
-          historySummary: {
-            requestedDays: 120,
-            completedMatchesReturned: history.length,
-            competitionsChecked: competitionCodes
-          },
+        for (const match of matches) {
+          const homeGoals = match.score?.fullTime?.home;
+          const awayGoals = match.score?.fullTime?.away;
 
-          matches,
+          if (
+            !Number.isFinite(homeGoals) ||
+            !Number.isFinite(awayGoals)
+          ) {
+            continue;
+          }
 
-          source: "football-data.org",
+          if (match.homeTeam.id === teamId) {
+            goalsFor += homeGoals;
+            goalsAgainst += awayGoals;
+          } else {
+            goalsFor += awayGoals;
+            goalsAgainst += homeGoals;
+          }
+        }
 
-          disclaimer:
-            "Predictions are statistical estimates, not guarantees."
-        });
+        const count = matches.length;
 
-      } catch (error) {
-        return json({
-          error: error.message
-        }, 502);
+        return {
+          played: count,
+          gf: count ? goalsFor / count : 0,
+          ga: count ? goalsAgainst / count : 0
+        };
       }
-    }
 
-    // Serve website files through Cloudflare Assets
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
+      // Calculate Poisson probability.
+      function factorial(number) {
+        let result = 1;
 
-    return new Response("Not found", {
-      status: 404
-    });
+        for (let i = 2; i <= number; i++) {
+          result *= i;
+        }
+
+        return result;
+      }
+
+      function poisson(goals, expected) {
+        return (
+          Math.exp(-expected) *
+          Math.pow(expected, goals) /
+          factorial(goals)
+        );
+      }
+
+      function analyse(match) {
+        const kickoff = new Date(match.utcDate);
+
+        const homeId = match.homeTeam?.id;
+        const awayId = match.awayTeam?.id;
+
+        if (!homeId || !awayId || Number.isNaN(kickoff.getTime())) {
+          return {
+            available: false,
+            reason: "Missing team or fixture information."
+          };
+        }
+
+        const home = teamStats(homeId, kickoff);
+        const away = teamStats(awayId, kickoff);
+
+        if (home.played < 3 || away.played < 3) {
+          return {
+            available: false,
+            reason: "Insufficient recent match data.",
+            homeMatches: home.played,
+            awayMatches: away.played
+          };
+        }
+
+        // Team-specific expected goals estimate.
+        let homeGoals =
+          1.45 *
+          (home.gf / 1.30) *
+          (away.ga / 1.30);
+
+        let awayGoals =
+          1.15 *
+          (away.gf / 1.30) *
+          (home.ga / 1.30);
+
+        homeGoals = Math.max(0.2, Math.min(3.5, homeGoals));
+        awayGoals = Math.max(0.2, Math.min(3.5, awayGoals));
+
+        let homeWin = 0;
+        let draw = 0;
+        let awayWin = 0;
+        let over15 = 0;
+        let over25 = 0;
+        let btts = 0;
+
+        let bestScore = "";
+        let bestProbability = -1;
+
+        for (let h = 0; h <= 8; h++) {
+          for (let a = 0; a <= 8; a++) {
+            const probability =
+              poisson(h, homeGoals) *
+              poisson(a, awayGoals);
+
+            if (h > a) homeWin += probability;
+            else if (h === a) draw += probability;
+            else awayWin += probability;
+
+            if (h + a > 1) over15 += probability;
+            if (h + a > 2) over25 += probability;
+            if (h > 0 && a > 0) btts += probability;
+
+            if (probability > bestProbability) {
+              bestProbability = probability;
+              bestScore = `${h}-${a}`;
+            }
+          }
+        }
+
+        const percent = value =>
+          Math.round(value * 100);
+
+        return {
+          available: true,
+          homeWin: percent(homeWin),
+          draw: percent(draw),
+          awayWin: percent(awayWin),
+          over15: percent(over15),
+          over25: percent(over25),
+          btts: percent(btts),
+          correctScore: bestScore,
+          expectedHomeGoals: Number(homeGoals.toFixed(2)),
+          expectedAwayGoals: Number(awayGoals.toFixed(2)),
+          homeMatches: home.played,
+          awayMatches: away.played,
+          confidence:
+            home.played >= 5 && away.played >= 5
+              ? "Medium"
+              : "Low"
+        };
+      }
+
+      // Keep only upcoming fixtures today and tomorrow in Uganda.
+      const matches = fixtures
+        .filter(match => {
+          if (!match.utcDate) return false;
+
+          const kickoff = new Date(match.utcDate);
+
+          if (Number.isNaN(kickoff.getTime())) return false;
+
+          const matchDate = ugandaDate(kickoff);
+
+          return (
+            (matchDate === today || matchDate === tomorrow) &&
+            ["SCHEDULED", "TIMED"].includes(match.status)
+          );
+        })
+        .sort(
+          (a, b) =>
+            new Date(a.utcDate) - new Date(b.utcDate)
+        )
+        .map(match => ({
+          ...match,
+          prediction: analyse(match)
+        }));
+
+      return json({
+        success: true,
+        date: today,
+        tomorrow,
+        timezone: "Africa/Kampala",
+        count: matches.length,
+        historyMatches: history.length,
+        matches,
+        source: "football-data.org",
+        disclaimer:
+          "Predictions are statistical estimates, not guaranteed results."
+      });
+
+    } catch (error) {
+      return json({
+        success: false,
+        error: error.message || "Unable to retrieve football matches."
+      }, 502);
+    }
   }
 };
 
-// CORS headers
 function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store"
   };
 }
 
-// JSON response helper
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      ...corsHeaders(),
-      "Content-Type": "application/json; charset=utf-8"
-    }
+    headers: corsHeaders()
   });
 }
