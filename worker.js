@@ -5,13 +5,25 @@ export default {
 
     if (url.pathname === "/api/matches") {
 
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          status: 204,
+          headers: corsHeaders()
+        });
+      }
+
+      if (request.method !== "GET") {
+        return json({ error: "Method not allowed" }, 405);
+      }
+
       if (!env.FOOTBALL_API_KEY) {
-        return json({ error: "Football API key is missing" }, 500);
+        return json({
+          error: "Football API key is missing"
+        }, 500);
       }
 
       try {
 
-        // Get the correct date in Uganda.
         function ugandaDate(date = new Date()) {
           const parts = new Intl.DateTimeFormat("en-CA", {
             timeZone: "Africa/Kampala",
@@ -34,9 +46,7 @@ export default {
           return d.toISOString().slice(0, 10);
         };
 
-        // Always request fresh data from football-data.org.
-        const apiFetch = async (path) => {
-
+        const apiFetch = async path => {
           const response = await fetch(
             "https://api.football-data.org/v4" + path,
             {
@@ -55,13 +65,11 @@ export default {
           return response.json();
         };
 
-        // Request today's fixtures using exact date boundaries.
         const todayData = await apiFetch(
           "/matches?dateFrom=" + today +
           "&dateTo=" + today
         );
 
-        // Fetch recent completed matches for statistics.
         const historyData = await apiFetch(
           "/matches?dateFrom=" +
           shiftDate(today, -60) +
@@ -76,7 +84,6 @@ export default {
         );
 
         function teamStats(teamId, beforeDate) {
-
           const games = history
             .filter(m =>
               m.utcDate < beforeDate &&
@@ -94,7 +101,6 @@ export default {
           let ga = 0;
 
           games.forEach(m => {
-
             const home = m.homeTeam.id === teamId;
 
             gf += home
@@ -104,7 +110,6 @@ export default {
             ga += home
               ? m.score.fullTime.away
               : m.score.fullTime.home;
-
           });
 
           if (games.length < 3) return null;
@@ -117,7 +122,6 @@ export default {
         }
 
         function poisson(lambda, goals) {
-
           let p = Math.exp(-lambda);
 
           for (let i = 1; i <= goals; i++) {
@@ -128,7 +132,6 @@ export default {
         }
 
         function analyse(match) {
-
           const homeId = match.homeTeam?.id;
           const awayId = match.awayTeam?.id;
 
@@ -166,6 +169,7 @@ export default {
 
           let h = 0, d = 0, a = 0;
           let over15 = 0, over25 = 0, btts = 0;
+          let total = 0;
 
           let best = {
             probability: -1,
@@ -175,8 +179,9 @@ export default {
 
           for (let x = 0; x <= 8; x++) {
             for (let y = 0; y <= 8; y++) {
-
               const p = hp[x] * ap[y];
+
+              total += p;
 
               if (x > y) h += p;
               else if (x === y) d += p;
@@ -188,7 +193,6 @@ export default {
 
               if (x <= 5 && y <= 5 &&
                   p > best.probability) {
-
                 best = {
                   probability: p,
                   home: x,
@@ -198,7 +202,8 @@ export default {
             }
           }
 
-          const percent = n => Math.round(n * 100);
+          const percent = n =>
+            Math.round((n / total) * 100);
 
           return {
             available: true,
@@ -230,21 +235,15 @@ export default {
           };
         }
 
-        // Strictly reject matches outside today's Uganda date.
         const matches = (todayData.matches || [])
           .filter(match => {
-
             if (!match.utcDate) return false;
 
             const kickoff = new Date(match.utcDate);
 
-            if (isNaN(kickoff.getTime())) return false;
-
-            return (
+            return !isNaN(kickoff.getTime()) &&
               ugandaDate(kickoff) === today &&
-              ["SCHEDULED", "TIMED"].includes(match.status)
-            );
-
+              ["SCHEDULED", "TIMED"].includes(match.status);
           })
           .sort((a, b) =>
             new Date(a.utcDate) - new Date(b.utcDate)
@@ -265,27 +264,35 @@ export default {
         });
 
       } catch (error) {
-
         return json({
           error: error.message
         }, 502);
-
       }
     }
 
-    return env.ASSETS.fetch(request);
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response("Not found", { status: 404 });
   }
 };
 
-function json(data, status = 200) {
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Cache-Control": "no-store"
+  };
+}
 
+function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "*",
-      "Cache-Control": "no-store, no-cache, must-revalidate"
+      ...corsHeaders(),
+      "Content-Type": "application/json; charset=utf-8"
     }
   });
-
 }
