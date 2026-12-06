@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d18">
+<meta name="description" content="BOAZ FOOTBALL today's football predictions and analysis">
 <title>BOAZ FOOTBALL - Predictions</title>
 
 <style>
@@ -81,6 +82,8 @@ Contact Us on WhatsApp: +256777232502
 </footer>
 
 <script>
+const API_URL =
+"https://boaz-foatball-site-2026.boazarenah.workers.dev/api/matches";
 
 function ugandaDate(date){
  return new Intl.DateTimeFormat("en-CA",{
@@ -91,11 +94,12 @@ function ugandaDate(date){
  }).format(date);
 }
 
-function addError(container,message){
- const el=document.createElement("p");
- el.className="error";
- el.textContent=message;
- container.appendChild(el);
+function addText(parent,tag,cls,value){
+ const el=document.createElement(tag);
+ el.className=cls;
+ el.textContent=value;
+ parent.appendChild(el);
+ return el;
 }
 
 async function loadMatches(){
@@ -104,13 +108,13 @@ async function loadMatches(){
  const status=document.getElementById("status");
 
  try{
-
-  const response=await fetch("/api/matches",{
+  const response=await fetch(API_URL,{
+   method:"GET",
    cache:"no-store"
   });
 
   if(!response.ok){
-   throw new Error("API error "+response.status);
+   throw new Error("Cloudflare API error: "+response.status);
   }
 
   const data=await response.json();
@@ -124,86 +128,55 @@ async function loadMatches(){
   const now=new Date();
   const today=ugandaDate(now);
 
-  // Keep only today's future scheduled matches.
   const todayMatches=data.matches.filter(m=>{
-
    if(!m.utcDate) return false;
 
    const kickoff=new Date(m.utcDate);
 
-   if(isNaN(kickoff.getTime())) return false;
-
-   const matchDay=ugandaDate(kickoff);
-
-   const scheduled=[
-    "SCHEDULED",
-    "TIMED"
-   ];
-
-   return matchDay===today &&
-          kickoff>now &&
-          scheduled.includes(m.status);
-
+   return !isNaN(kickoff.getTime()) &&
+    ugandaDate(kickoff)===today &&
+    kickoff>now &&
+    ["SCHEDULED","TIMED"].includes(m.status);
   });
-
-  if(todayMatches.length===0){
-
-   status.textContent=
-    "No upcoming scheduled matches today. Check again later.";
-
-   return;
-  }
 
   todayMatches.sort((a,b)=>
    new Date(a.utcDate)-new Date(b.utcDate)
   );
 
+  if(todayMatches.length===0){
+   status.textContent=
+    "No upcoming scheduled matches today. Check again later.";
+   return;
+  }
+
   todayMatches.forEach(m=>{
 
-   const p=m.prediction;
    const card=document.createElement("div");
    card.className="match";
 
-   const add=(tag,cls,content)=>{
-    const el=document.createElement(tag);
-    el.className=cls;
-    el.textContent=content;
-    card.appendChild(el);
-    return el;
-   };
+   addText(card,"div","league",
+    m.competition?.name||"Football");
 
-   add(
-    "div",
-    "league",
-    m.competition?.name||"Football"
-   );
-
-   add(
-    "h3",
-    "",
-    `${m.homeTeam?.name||"Home"} vs ${m.awayTeam?.name||"Away"}`
-   );
+   addText(card,"h3","",
+    (m.homeTeam?.name||"Home")+" vs "+
+    (m.awayTeam?.name||"Away"));
 
    const time=new Date(m.utcDate).toLocaleTimeString(
-    "en-UG",
-    {
+    "en-UG",{
      hour:"2-digit",
      minute:"2-digit",
      timeZone:"Africa/Kampala"
     }
    );
 
-   add("p","info","Kick-off: "+time+" EAT");
+   addText(card,"p","info","Kick-off: "+time+" EAT");
 
-   if(!p || !p.available){
+   const p=m.prediction;
 
-    add(
-     "p",
-     "warning",
-     "Statistical prediction unavailable: "+
-     (p?.reason||"Insufficient data")
-    );
-
+   if(!p||!p.available){
+    addText(card,"p","warning",
+     "Prediction unavailable: "+
+     (p?.reason||"Insufficient recent match data"));
     container.appendChild(card);
     return;
    }
@@ -212,45 +185,31 @@ async function loadMatches(){
    section.className="prediction";
 
    const lines=[
-    ["HOME WIN",p.homeWin+"%"],
-    ["DRAW",p.draw+"%"],
-    ["AWAY WIN",p.awayWin+"%"],
-    ["OVER 1.5 GOALS",p.over15+"%"],
-    ["OVER 2.5 GOALS",p.over25+"%"],
-    ["BOTH TEAMS TO SCORE",p.btts+"%"]
+    ["HOME WIN",p.homeWin],
+    ["DRAW",p.draw],
+    ["AWAY WIN",p.awayWin],
+    ["OVER 1.5 GOALS",p.over15],
+    ["OVER 2.5 GOALS",p.over25],
+    ["BOTH TEAMS TO SCORE",p.btts]
    ];
 
    lines.forEach(([label,value])=>{
-    const line=document.createElement("div");
-    line.textContent=label+": "+value;
-    section.appendChild(line);
+    addText(section,"div","",label+": "+value+"%");
    });
 
-   const score=document.createElement("div");
-   score.className="score";
-   score.textContent=
-    "Predicted score: "+p.correctScore;
+   addText(section,"div","score",
+    "Predicted score: "+p.correctScore);
 
-   section.appendChild(score);
+   addText(section,"div","",
+    "Confidence: "+p.confidence);
 
-   const confidence=document.createElement("div");
-   confidence.textContent=
-    "Confidence: "+p.confidence;
-
-   section.appendChild(confidence);
-
-   const sample=document.createElement("div");
-   sample.textContent=
+   addText(section,"div","",
     "Recent matches analysed: Home "+
     (p.sampleSize?.home??0)+
-    " | Away "+
-    (p.sampleSize?.away??0);
-
-   section.appendChild(sample);
+    " | Away "+(p.sampleSize?.away??0));
 
    card.appendChild(section);
    container.appendChild(card);
-
   });
 
   status.textContent=
@@ -258,20 +217,14 @@ async function loadMatches(){
    " upcoming matches today | Statistical analysis | Uganda time";
 
  }catch(error){
-
-  status.textContent=
-   "Unable to load today's predictions.";
-
+  status.textContent="Unable to load today's predictions.";
   container.replaceChildren();
-  addError(container,error.message);
-
+  addText(container,"p","error",error.message);
  }
-
 }
 
 loadMatches();
 setInterval(loadMatches,300000);
-
 </script>
 
 </body>
