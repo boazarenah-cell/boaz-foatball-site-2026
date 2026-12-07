@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d18">
-<meta name="description" content="BOAZ FOOTBALL Champions League Matchday 6 predictions and analysis.">
+<meta name="description" content="BOAZ FOOTBALL upcoming fixtures and statistical predictions.">
 
 <title>BOAZ FOOTBALL - Match Predictions</title>
 
@@ -56,6 +56,17 @@ header p {font-size:16px;margin:0}
   color:#69ff8c;
   font-weight:bold;
   line-height:1.5;
+}
+.refresh-button {
+  background:#00ff41;
+  color:#080d18;
+  border:0;
+  border-radius:7px;
+  padding:13px 22px;
+  font-size:16px;
+  font-weight:900;
+  margin-top:8px;
+  cursor:pointer;
 }
 .date-heading {
   color:#00ff41;
@@ -120,6 +131,20 @@ header p {font-size:16px;margin:0}
   background:#0b1926;
   border-radius:7px;
 }
+.message {
+  background:#142238;
+  border:1px solid #087a35;
+  color:#69ff8c;
+  padding:18px;
+  border-radius:10px;
+  text-align:center;
+  margin:18px 0;
+  line-height:1.6;
+}
+.error {
+  color:#ff8585;
+  border-color:#a52a2a;
+}
 .disclaimer {
   color:#bbb;
   font-size:13px;
@@ -169,25 +194,31 @@ footer p {
 <main class="container">
 
 <p class="intro">
-  UEFA CHAMPIONS LEAGUE 2026/27<br>
-  MATCHDAY 6 | 8–9 DECEMBER 2026<br>
+  UPCOMING FOOTBALL FIXTURES<br>
+  STATISTICAL MATCH ANALYSIS<br>
   All kick-off times are Uganda time (EAT).
 </p>
 
 <section class="toolbar">
-  <p>18 CHAMPIONS LEAGUE MATCHES</p>
-  <p>MANUALLY PREPARED BOAZ PREDICTIONS</p>
-  <p>No external API required.</p>
+  <p id="loadingStatus">Connecting to BOAZ FOOTBALL API...</p>
+  <p id="matchCount">Loading upcoming matches...</p>
+  <p id="predictionCount">Preparing statistical predictions...</p>
+  <button class="refresh-button" id="refreshButton" type="button">
+    REFRESH FIXTURES
+  </button>
 </section>
 
-<section id="matchesContainer"></section>
+<section id="matchesContainer">
+  <div class="message">Loading upcoming football fixtures...</div>
+</section>
 
 <p class="disclaimer">
-  IMPORTANT: These are provisional editorial predictions
-  prepared by BOAZ FOOTBALL. Probabilities are estimates,
-  not verified statistical model outputs or guaranteed results.
-  Football outcomes are unpredictable. Please make responsible
-  betting decisions.
+  IMPORTANT: Predictions are statistical estimates based on
+  available recent completed match results. They are not
+  guaranteed outcomes. Some matches may have insufficient
+  historical data for a prediction. Confidence is an indicative
+  model score, not a verified probability of winning.
+  Please make responsible betting decisions.
 </p>
 
 <a class="back-link" href="./index.html">← BACK TO HOME</a>
@@ -195,357 +226,326 @@ footer p {
 </main>
 
 <footer>
-  <a href="https://wa.me/256777232502"
-     target="_blank" rel="noopener">
-    Contact Us on WhatsApp
-  </a>
+  <a href="./about.html">ABOUT US</a> |
+  <a href="./privacy.html">PRIVACY POLICY</a> |
+  <a href="./terms.html">TERMS &amp; CONDITIONS</a>
+
+  <p>
+    <a href="https://wa.me/256777232502"
+       target="_blank" rel="noopener">
+      Contact Us on WhatsApp
+    </a>
+  </p>
+
   <p>+256 777 232502</p>
   <p>BOAZ FOOTBALL © 2026</p>
 </footer>
 
 <script>
+const API_URL = "/api/matches";
+const TIME_ZONE = "Africa/Kampala";
 
-// MANUAL CHAMPIONS LEAGUE PREDICTIONS
-// All kick-off times are Uganda time (EAT).
-
-const matches = [
-
-{
- date:"2026-12-08",
- time:"20:45",
- home:"Viking",
- away:"Feyenoord",
- homeWin:29, draw:25, awayWin:46,
- score:"1-2",
- over15:82, over25:65, btts:64,
- pick:"Feyenoord Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-08",
- time:"20:45",
- home:"Villarreal",
- away:"Sabah",
- homeWin:70, draw:18, awayWin:12,
- score:"3-0",
- over15:88, over25:68, btts:32,
- pick:"Villarreal Win",
- confidence:"High"
-},
-
-{
- date:"2026-12-08",
- time:"23:00",
- home:"AEK Athens",
- away:"Galatasaray",
- homeWin:29, draw:27, awayWin:44,
- score:"1-2",
- over15:78, over25:58, btts:57,
- pick:"Galatasaray Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-08",
- time:"23:00",
- home:"Roma",
- away:"Sporting CP",
- homeWin:43, draw:29, awayWin:28,
- score:"2-1",
- over15:76, over25:51, btts:52,
- pick:"Roma Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-08",
- time:"23:00",
- home:"Aston Villa",
- away:"Paris Saint-Germain",
- homeWin:29, draw:25, awayWin:46,
- score:"1-2",
- over15:84, over25:68, btts:65,
- pick:"PSG Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-08",
- time:"23:00",
- home:"Barcelona",
- away:"Manchester City",
- homeWin:40, draw:27, awayWin:33,
- score:"2-2",
- over15:89, over25:72, btts:70,
- pick:"Both Teams to Score",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-08",
- time:"23:00",
- home:"Bayern Munich",
- away:"Slavia Prague",
- homeWin:72, draw:17, awayWin:11,
- score:"3-1",
- over15:89, over25:73, btts:48,
- pick:"Bayern Munich Win",
- confidence:"High"
-},
-
-{
- date:"2026-12-08",
- time:"23:00",
- home:"Manchester United",
- away:"RB Leipzig",
- homeWin:39, draw:27, awayWin:34,
- score:"2-1",
- over15:84, over25:64, btts:64,
- pick:"Manchester United Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-08",
- time:"23:00",
- home:"Napoli",
- away:"Club Brugge",
- homeWin:57, draw:24, awayWin:19,
- score:"2-1",
- over15:82, over25:61, btts:54,
- pick:"Napoli Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"20:45",
- home:"Real Betis",
- away:"Como",
- homeWin:43, draw:29, awayWin:28,
- score:"2-1",
- over15:76, over25:52, btts:53,
- pick:"Real Betis Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"20:45",
- home:"Slovan Bratislava",
- away:"Shakhtar Donetsk",
- homeWin:24, draw:27, awayWin:49,
- score:"1-2",
- over15:80, over25:60, btts:56,
- pick:"Shakhtar Donetsk Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"23:00",
- home:"Arsenal",
- away:"Real Madrid",
- homeWin:42, draw:27, awayWin:31,
- score:"2-1",
- over15:84, over25:64, btts:61,
- pick:"Arsenal Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"23:00",
- home:"Borussia Dortmund",
- away:"Inter",
- homeWin:32, draw:28, awayWin:40,
- score:"1-2",
- over15:80, over25:57, btts:56,
- pick:"Inter Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"23:00",
- home:"LASK",
- away:"Fenerbahce",
- homeWin:25, draw:27, awayWin:48,
- score:"1-2",
- over15:80, over25:61, btts:57,
- pick:"Fenerbahce Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"23:00",
- home:"Liverpool",
- away:"Porto",
- homeWin:57, draw:24, awayWin:19,
- score:"2-1",
- over15:83, over25:62, btts:53,
- pick:"Liverpool Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"23:00",
- home:"Lens",
- away:"Bodo/Glimt",
- homeWin:39, draw:27, awayWin:34,
- score:"2-1",
- over15:84, over25:65, btts:64,
- pick:"Lens Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"23:00",
- home:"PSV Eindhoven",
- away:"Atletico Madrid",
- homeWin:34, draw:28, awayWin:38,
- score:"1-2",
- over15:79, over25:56, btts:55,
- pick:"Atletico Madrid Win",
- confidence:"Medium"
-},
-
-{
- date:"2026-12-09",
- time:"23:00",
- home:"Stuttgart",
- away:"Lille",
- homeWin:42, draw:28, awayWin:30,
- score:"2-1",
- over15:81, over25:59, btts:58,
- pick:"Stuttgart Win",
- confidence:"Medium"
-}
-
-];
+const container = document.getElementById("matchesContainer");
+const loadingStatus = document.getElementById("loadingStatus");
+const matchCount = document.getElementById("matchCount");
+const predictionCount = document.getElementById("predictionCount");
+const refreshButton = document.getElementById("refreshButton");
 
 function escapeHTML(value) {
- return String(value).replace(/[&<>"']/g, function(c) {
-  return {
-   "&":"&amp;",
-   "<":"&lt;",
-   ">":"&gt;",
-   '"':"&quot;",
-   "'":"&#39;"
-  }[c];
- });
+  return String(value ?? "").replace(/[&<>"']/g, function(c) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c];
+  });
 }
 
-function market(label,value) {
- return `
-  <div class="market">
-   <span>${escapeHTML(label)}</span>
-   <strong>${escapeHTML(value)}%</strong>
-  </div>
- `;
+function formatKickoff(utcDate) {
+  return new Intl.DateTimeFormat("en-GB", {
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:false,
+    timeZone:TIME_ZONE
+  }).format(new Date(utcDate));
 }
 
-function createCard(match) {
+function getLocalDate(utcDate) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone:TIME_ZONE,
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).formatToParts(new Date(utcDate));
 
- return `
-  <article class="match-card">
+  const values = {};
 
-   <div class="league-label">
-    UEFA CHAMPIONS LEAGUE
-   </div>
+  parts.forEach(part => {
+    values[part.type] = part.value;
+  });
 
-   <div class="teams">
-    ${escapeHTML(match.home)}
-    <br>VS<br>
-    ${escapeHTML(match.away)}
-   </div>
-
-   <div class="kickoff">
-    Kick-off: ${escapeHTML(match.time)} EAT
-   </div>
-
-   <div class="markets-title">
-    MATCH PREDICTIONS
-   </div>
-
-   ${market("Home Win",match.homeWin)}
-   ${market("Draw",match.draw)}
-   ${market("Away Win",match.awayWin)}
-   ${market("Over 1.5 Goals",match.over15)}
-   ${market("Over 2.5 Goals",match.over25)}
-   ${market("Both Teams to Score",match.btts)}
-
-   <div class="markets-title">
-    BOAZ MATCH ANALYSIS
-   </div>
-
-   <div class="market">
-    <span>Correct Score</span>
-    <strong>${escapeHTML(match.score)}</strong>
-   </div>
-
-   <div class="pick">
-    Main Prediction: ${escapeHTML(match.pick)}
-   </div>
-
-   <div class="market">
-    <span>Confidence</span>
-    <strong>${escapeHTML(match.confidence)}</strong>
-   </div>
-
-  </article>
- `;
+  return values.year + "-" + values.month + "-" + values.day;
 }
 
-function displayMatches() {
+function formatDate(date) {
+  const parts = date.split("-");
 
- const container =
-  document.getElementById("matchesContainer");
-
- const dates = [
-  "2026-12-08",
-  "2026-12-09"
- ];
-
- let html = "";
-
- dates.forEach(function(date) {
-
-  const dayMatches = matches.filter(
-   match => match.date === date
+  const safeDate = new Date(
+    Number(parts[0]),
+    Number(parts[1]) - 1,
+    Number(parts[2]),
+    12
   );
 
-  const formattedDate = new Intl.DateTimeFormat(
-   "en-GB",
-   {
+  return new Intl.DateTimeFormat("en-GB", {
     weekday:"long",
     day:"numeric",
     month:"long",
     year:"numeric",
-    timeZone:"Africa/Kampala"
-   }
-  ).format(new Date(date + "T12:00:00+03:00"));
-
-  html += `
-   <h2 class="date-heading">
-    ${escapeHTML(formattedDate)}
-    - ${dayMatches.length} MATCHES
-   </h2>
-  `;
-
-  html += dayMatches.map(createCard).join("");
-
- });
-
- container.innerHTML = html;
+    timeZone:TIME_ZONE
+  }).format(safeDate);
 }
 
-displayMatches();
+function market(label, value) {
+  return `
+    <div class="market">
+      <span>${escapeHTML(label)}</span>
+      <strong>${escapeHTML(value)}%</strong>
+    </div>
+  `;
+}
 
+function getMainPick(prediction, home, away) {
+  const choices = [
+    {name:home + " Win", value:prediction.homeWin},
+    {name:"Draw", value:prediction.draw},
+    {name:away + " Win", value:prediction.awayWin}
+  ];
+
+  choices.sort((a,b) => b.value - a.value);
+
+  return choices[0].name;
+}
+
+function createCard(match) {
+  const prediction = match.prediction || {};
+  const home = match.homeTeam?.name || "Home Team";
+  const away = match.awayTeam?.name || "Away Team";
+
+  const league =
+    match.competition?.name || "Football";
+
+  const kickoff = formatKickoff(match.utcDate);
+
+  let predictionHTML = "";
+
+  if (prediction.available) {
+    predictionHTML = `
+      <div class="markets-title">
+        MATCH PREDICTIONS
+      </div>
+
+      ${market("Home Win",prediction.homeWin)}
+      ${market("Draw",prediction.draw)}
+      ${market("Away Win",prediction.awayWin)}
+      ${market("Over 1.5 Goals",prediction.over15)}
+      ${market("Over 2.5 Goals",prediction.over25)}
+      ${market("Both Teams to Score",prediction.btts)}
+
+      <div class="markets-title">
+        BOAZ MATCH ANALYSIS
+      </div>
+
+      <div class="market">
+        <span>Expected Correct Score</span>
+        <strong>${escapeHTML(prediction.correctScore)}</strong>
+      </div>
+
+      <div class="market">
+        <span>Expected Home Goals</span>
+        <strong>${escapeHTML(prediction.expectedHomeGoals)}</strong>
+      </div>
+
+      <div class="market">
+        <span>Expected Away Goals</span>
+        <strong>${escapeHTML(prediction.expectedAwayGoals)}</strong>
+      </div>
+
+      <div class="pick">
+        Main Prediction:
+        ${escapeHTML(getMainPick(prediction,home,away))}
+      </div>
+
+      <div class="market">
+        <span>Indicative Model Confidence</span>
+        <strong>${escapeHTML(prediction.confidence)}%</strong>
+      </div>
+
+      <div class="market">
+        <span>Historical Matches</span>
+        <strong>
+          ${escapeHTML(prediction.homeMatches)}
+          / ${escapeHTML(prediction.awayMatches)}
+        </strong>
+      </div>
+    `;
+  } else {
+    predictionHTML = `
+      <div class="markets-title">
+        MATCH ANALYSIS
+      </div>
+
+      <div class="message">
+        Prediction unavailable:
+        ${escapeHTML(
+          prediction.reason || "Insufficient recent match data"
+        )}
+        <br>
+        Home history:
+        ${escapeHTML(prediction.homeMatches ?? 0)}
+        matches
+        <br>
+        Away history:
+        ${escapeHTML(prediction.awayMatches ?? 0)}
+        matches
+      </div>
+    `;
+  }
+
+  return `
+    <article class="match-card">
+
+      <div class="league-label">
+        ${escapeHTML(league)}
+      </div>
+
+      <div class="teams">
+        ${escapeHTML(home)}
+        <br>VS<br>
+        ${escapeHTML(away)}
+      </div>
+
+      <div class="kickoff">
+        Kick-off: ${escapeHTML(kickoff)} EAT
+      </div>
+
+      ${predictionHTML}
+
+    </article>
+  `;
+}
+
+function displayMatches(data) {
+  const matches = data.matches || [];
+
+  matchCount.textContent =
+    matches.length + " upcoming matches found";
+
+  predictionCount.textContent =
+    data.predictionsAvailable +
+    " matches with available statistical predictions";
+
+  if (!matches.length) {
+    container.innerHTML = `
+      <div class="message">
+        No upcoming fixtures were returned for this date range.
+        Please refresh later.
+      </div>
+    `;
+    return;
+  }
+
+  const groups = {};
+
+  matches.forEach(match => {
+    const date = getLocalDate(match.utcDate);
+
+    if (!groups[date]) groups[date] = [];
+
+    groups[date].push(match);
+  });
+
+  let html = "";
+
+  Object.keys(groups).sort().forEach(date => {
+    const dayMatches = groups[date];
+
+    html += `
+      <h2 class="date-heading">
+        ${escapeHTML(formatDate(date))}
+        - ${dayMatches.length} MATCHES
+      </h2>
+    `;
+
+    html += dayMatches.map(createCard).join("");
+  });
+
+  container.innerHTML = html;
+}
+
+async function loadMatches() {
+  refreshButton.disabled = true;
+  refreshButton.textContent = "LOADING...";
+
+  loadingStatus.textContent =
+    "Connecting to Cloudflare and retrieving fixtures...";
+
+  container.innerHTML = `
+    <div class="message">
+      Loading upcoming football matches...
+    </div>
+  `;
+
+  try {
+    const response = await fetch(API_URL, {
+      method:"GET",
+      cache:"no-store",
+      headers:{
+        "Accept":"application/json"
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error || "Unable to retrieve football fixtures."
+      );
+    }
+
+    displayMatches(data);
+
+    loadingStatus.textContent =
+      "Fixtures successfully loaded from BOAZ FOOTBALL API.";
+
+  } catch (error) {
+    loadingStatus.textContent = "Fixture loading failed.";
+
+    matchCount.textContent = "Unable to load matches";
+
+    predictionCount.textContent = "";
+
+    container.innerHTML = `
+      <div class="message error">
+        API ERROR
+        <br><br>
+        ${escapeHTML(error.message)}
+        <br><br>
+        Please try refreshing the fixtures.
+      </div>
+    `;
+
+  } finally {
+    refreshButton.disabled = false;
+    refreshButton.textContent = "REFRESH FIXTURES";
+  }
+}
+
+refreshButton.addEventListener("click", loadMatches);
+
+loadMatches();
 </script>
 
 </body>
