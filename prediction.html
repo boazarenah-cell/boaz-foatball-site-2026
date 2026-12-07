@@ -2,630 +2,508 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080d18">
-<meta name="description" content="BOAZ FOOTBALL today's and tomorrow's football fixtures, statistical predictions and match analysis.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="BOAZ FOOTBALL upcoming fixtures and match predictions.">
 
-<title>BOAZ FOOTBALL - Football Predictions</title>
+  <title>BOAZ FOOTBALL - Match Predictions</title>
 
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./boaz-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./boaz-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
 
-<style>
-* {
-    box-sizing: border-box;
-}
+  <style>
+    body {
+      background: #080d18 !important;
+      color: #fff !important;
+      font-family: Arial, sans-serif;
+      margin: 0;
+    }
 
-html, body {
-    margin: 0;
-    min-height: 100vh;
-    background: #080d18 !important;
-    color: #fff !important;
-    font-family: Arial, sans-serif;
-    font-size: 17px;
-}
+    header {
+      background: #101a2b;
+      border-bottom: 3px solid #00ff41;
+      padding: 22px 12px;
+      text-align: center;
+    }
 
-body {
-    min-height: 100vh;
-}
+    header h1 {
+      color: #00ff41;
+      font-size: 30px;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
 
-.header {
-    background: #101a2b !important;
-    border-bottom: 2px solid #00ff41;
-    padding: 20px 12px;
-    text-align: center;
-}
+    header p {
+      font-size: 16px;
+      margin: 0;
+    }
 
-.header h1 {
-    color: #00ff41 !important;
-    font-size: 32px;
-    font-weight: 900;
-    margin: 5px;
-}
+    .container {
+      max-width: 950px;
+      margin: 20px auto;
+      padding: 0 12px;
+    }
 
-.header p {
-    color: #fff !important;
-}
+    .intro {
+      text-align: center;
+      color: #69ff8c;
+      font-size: 16px;
+      line-height: 1.5;
+    }
 
-.container {
-    width: 100%;
-    max-width: 950px;
-    margin: auto;
-    padding: 15px;
-}
+    .toolbar {
+      background: #142238;
+      border: 1px solid #087a35;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 18px 0;
+      text-align: center;
+    }
 
-h2 {
-    color: #00ff41 !important;
-}
+    #apiStatus {
+      color: #69ff8c;
+      font-size: 15px;
+      margin: 0 0 12px;
+      overflow-wrap: anywhere;
+    }
 
-.section-title {
-    background: #101a2b;
-    border-left: 5px solid #00ff41;
-    padding: 13px;
-    margin-top: 25px;
-    font-size: 21px;
-    font-weight: 900;
-    color: #00ff41;
-}
+    button {
+      background: #00ff41;
+      color: #080d18;
+      border: 0;
+      border-radius: 7px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
 
-.match-card {
-    background: #142238 !important;
-    color: #fff !important;
-    border: 2px solid #087a35 !important;
-    border-radius: 12px;
-    padding: 17px;
-    margin: 14px 0;
-}
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
 
-.match-card h3 {
-    color: #fff !important;
-    font-size: 21px;
-    font-weight: 900;
-    margin-top: 0;
-}
+    .date-heading {
+      color: #00ff41;
+      font-size: 22px;
+      margin: 25px 0 12px;
+      border-bottom: 1px solid #087a35;
+      padding-bottom: 8px;
+    }
 
-.match-card p {
-    color: #fff !important;
-    margin: 9px 0;
-    line-height: 1.5;
-}
+    .match-card {
+      background: #142238;
+      border: 1px solid #087a35;
+      border-radius: 12px;
+      padding: 17px;
+      margin-bottom: 16px;
+    }
 
-.kickoff {
-    color: #69ff8c !important;
-    font-weight: bold;
-}
+    .league-label {
+      color: #00ff41;
+      font-size: 15px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
 
-.prediction {
-    color: #69ff8c !important;
-    font-weight: 900;
-    font-size: 18px;
-}
+    .teams {
+      color: #fff;
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
 
-.probability {
-    color: #00ff41 !important;
-    font-size: 20px;
-    font-weight: 900;
-}
+    .kickoff {
+      color: #69ff8c;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
 
-.score {
-    color: #00ff41 !important;
-    font-size: 23px;
-    font-weight: 900;
-}
+    .markets-title {
+      color: #00ff41;
+      font-size: 17px;
+      font-weight: 900;
+      border-top: 1px solid #087a35;
+      padding-top: 13px;
+      margin-top: 10px;
+    }
 
-.market {
-    color: #69ff8c !important;
-    font-weight: bold;
-}
+    .market {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #fff;
+      font-size: 16px;
+      padding: 9px 0;
+      border-bottom: 1px solid #263a50;
+    }
 
-.disclaimer {
-    background: #101a2b;
-    border: 1px solid #087a35;
-    padding: 14px;
-    border-radius: 10px;
-    line-height: 1.6;
-    margin: 15px 0;
-}
+    .market strong {
+      color: #69ff8c;
+      text-align: right;
+    }
 
-.status {
-    background: #101a2b;
-    border: 1px solid #087a35;
-    padding: 13px;
-    border-radius: 9px;
-    margin: 15px 0;
-    color: #69ff8c;
-    line-height: 1.5;
-}
+    .unavailable {
+      color: #ffd166;
+      font-size: 15px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
 
-.error {
-    color: #ff7777 !important;
-    border-color: #ff7777;
-}
+    .empty-message {
+      background: #142238;
+      border: 1px solid #087a35;
+      border-radius: 10px;
+      padding: 18px;
+      color: #fff;
+      text-align: center;
+      line-height: 1.5;
+    }
 
-button {
-    background: #00ff41;
-    color: #080d18;
-    border: none;
-    padding: 13px 20px;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 900;
-    cursor: pointer;
-    margin: 10px 0;
-}
+    .disclaimer {
+      color: #bbb;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+      margin: 25px 5px;
+    }
 
-.home-link {
-    display: inline-block;
-    color: #00ff41 !important;
-    font-weight: 900;
-    padding: 12px;
-    border: 1px solid #00ff41;
-    border-radius: 8px;
-    text-decoration: none;
-}
+    .back-link {
+      display: block;
+      text-align: center;
+      color: #00ff41;
+      font-size: 17px;
+      font-weight: bold;
+      text-decoration: none;
+      margin: 25px 0;
+    }
 
-footer {
-    background: #101a2b !important;
-    border-top: 2px solid #00ff41;
-    color: #fff !important;
-    text-align: center;
-    padding: 25px 12px;
-    margin-top: 30px;
-}
+    footer {
+      background: #101a2b;
+      border-top: 2px solid #087a35;
+      text-align: center;
+      padding: 22px 12px;
+      margin-top: 30px;
+    }
 
-footer p {
-    color: #fff !important;
-}
+    footer a {
+      color: #69ff8c;
+      font-weight: bold;
+      text-decoration: none;
+    }
 
-footer a {
-    display: inline-block;
-    color: #00ff41 !important;
-    font-weight: 900;
-    padding: 12px;
-}
+    footer p {
+      color: #69ff8c;
+      font-size: 16px;
+    }
 
-.small {
-    font-size: 14px;
-    color: #b9c8d8 !important;
-}
+    @media (max-width: 480px) {
+      .teams {
+        font-size: 19px;
+      }
 
-</style>
+      .market {
+        font-size: 15px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<header class="header">
-    <h1>BOAZ FOOTBALL</h1>
-    <p>Football Predictions | Match Analysis</p>
+<header>
+  <h1>BOAZ FOOTBALL</h1>
+  <p>Football Predictions | Match Analysis</p>
 </header>
 
 <main class="container">
 
-<h2>WELCOME TO BOAZ FOOTBALL</h2>
+  <p class="intro">
+    Upcoming football fixtures and statistical match analysis.
+    All kickoff times are shown in Uganda time (EAT).
+  </p>
 
-<p>Today's and tomorrow's football fixtures, predictions and match analysis.</p>
+  <section class="toolbar">
+    <p id="apiStatus">Connecting to the football data service...</p>
+    <button id="refreshButton" type="button">REFRESH MATCHES</button>
+  </section>
 
-<div class="disclaimer">
-    <strong style="color:#00ff41">TODAY'S FOOTBALL</strong>
-    <p id="todayDate">Loading date...</p>
-    <p>All kickoff times are displayed in Uganda time (EAT).</p>
-    <p>Predictions are statistical estimates, not guaranteed results or bookmaker odds.</p>
-</div>
+  <section id="matchesContainer">
+    <div class="empty-message">Loading upcoming matches...</div>
+  </section>
 
-<div class="status" id="apiStatus" aria-live="polite">
-    Connecting to BOAZ FOOTBALL Cloudflare API...
-</div>
+  <p class="disclaimer">
+    Predictions are statistical estimates, not guaranteed results.
+    Please make responsible decisions.
+  </p>
 
-<button type="button" id="refreshButton">REFRESH MATCHES</button>
-
-<div id="matchesContainer" aria-live="polite">
-    <p>Loading football fixtures...</p>
-</div>
-
-<section class="match-card">
-    <h2>BOAZ FOOTBALL PREDICTION MARKETS</h2>
-    <p>1X2 Match Predictions</p>
-    <p>Correct Score Predictions</p>
-    <p>Over 1.5 Goals</p>
-    <p>Over 2.5 Goals</p>
-    <p>Both Teams To Score (BTTS)</p>
-</section>
-
-<div class="disclaimer">
-    <strong style="color:#00ff41">IMPORTANT INFORMATION</strong>
-    <p>Predictions use recent completed match results available from the football API.</p>
-    <p>Some fixtures may have no prediction where recent team data is insufficient.</p>
-    <p>Statistical estimates are not guarantees. Always check team news and lineups.</p>
-</div>
-
-<p>
-    <a class="home-link" href="./index.html">BACK TO HOME</a>
-</p>
+  <a class="back-link" href="./index.html">← BACK TO HOME</a>
 
 </main>
 
 <footer>
-    <p><strong>BOAZ FOOTBALL</strong></p>
-    <p>Football Predictions | Match Analysis</p>
-    <p>Contact Us on WhatsApp</p>
-    <p>+256 777 232502</p>
-    <a href="https://wa.me/256777232502"
-       target="_blank" rel="noopener noreferrer">
-       CONTACT US ON WHATSAPP
-    </a>
-    <p>&copy; 2026 BOAZ FOOTBALL. All rights reserved.</p>
+  <a href="https://wa.me/256777232502"
+     target="_blank"
+     rel="noopener">
+    Contact Us on WhatsApp
+  </a>
+  <p>+256 777 232502</p>
 </footer>
 
 <script>
-"use strict";
+  // Use the Cloudflare Worker directly so this page can work
+  // from both GitHub Pages and the Cloudflare website.
+  const API_URL =
+    "https://boaz-foatball-site-2026.boazarenah.workers.dev/api/matches";
 
-// Cloudflare Worker API.
-const API_URL = "/api/matches";
+  const statusElement = document.getElementById("apiStatus");
+  const matchesContainer = document.getElementById("matchesContainer");
+  const refreshButton = document.getElementById("refreshButton");
 
-// Uganda date.
-function ugandaDate(date = new Date()) {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Africa/Kampala",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).formatToParts(date);
+  function kampalaDate(dateValue) {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Kampala",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date(dateValue));
+  }
 
-    const values = {};
+  function formatDate(dateString) {
+    const date = new Date(dateString + "T12:00:00+03:00");
 
-    for (const part of parts) {
-        values[part.type] = part.value;
-    }
-
-    return `${values.year}-${values.month}-${values.day}`;
-}
-
-// Add calendar days without relying on the phone's timezone.
-function shiftDate(dateString, days) {
-    const date = new Date(`${dateString}T12:00:00Z`);
-    date.setUTCDate(date.getUTCDate() + days);
-    return date.toISOString().slice(0, 10);
-}
-
-// Display today's date in Uganda.
-function displayDate() {
-    document.getElementById("todayDate").textContent =
-        new Intl.DateTimeFormat("en-GB", {
-            timeZone: "Africa/Kampala",
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        }).format(new Date());
-}
-
-// Convert kickoff time to EAT.
-function kickoffTime(date) {
     return new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Africa/Kampala",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true
-    }).format(new Date(date));
-}
+      timeZone: "Africa/Kampala",
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(date);
+  }
 
-// Display fixture date in EAT.
-function matchDate(date) {
+  function formatKickoff(match) {
+    const dateValue = match.utcDate || match.date;
+
+    if (!dateValue) return "Kick-off time unavailable";
+
     return new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Africa/Kampala",
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-    }).format(new Date(date));
-}
+      timeZone: "Africa/Kampala",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).format(new Date(dateValue)) + " EAT";
+  }
 
-// Competition name.
-function competitionName(match) {
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char];
+    });
+  }
+
+  function competitionName(match) {
     return match.competition?.name ||
-        match.competition?.code ||
-        "OTHER COMPETITION";
-}
+           match.competition?.code ||
+           match.competitionName ||
+           "Football";
+  }
 
-// Safely create a paragraph.
-function addParagraph(card, label, value, className = "") {
-    const paragraph = document.createElement("p");
-
-    if (className) {
-        paragraph.className = className;
+  function marketRow(label, value) {
+    if (value === undefined || value === null || value === "") {
+      return "";
     }
 
-    paragraph.textContent = label + value;
-    card.appendChild(paragraph);
+    return `
+      <div class="market">
+        <span>${escapeHTML(label)}</span>
+        <strong>${escapeHTML(value)}</strong>
+      </div>
+    `;
+  }
 
-    return paragraph;
-}
+  function percentage(value) {
+    if (value === undefined || value === null || value === "") {
+      return "N/A";
+    }
 
-// Display an actual prediction returned by Cloudflare.
-function createMatchCard(match) {
-    const home = match.homeTeam?.name || "Home Team";
-    const away = match.awayTeam?.name || "Away Team";
+    const number = Number(value);
 
-    const prediction = match.prediction;
+    if (!Number.isFinite(number)) return escapeHTML(value);
 
-    const card = document.createElement("article");
-    card.className = "match-card";
+    return (number <= 1 ? number * 100 : number).toFixed(1) + "%";
+  }
 
-    const heading = document.createElement("h3");
-    heading.textContent = home + " vs " + away;
-    card.appendChild(heading);
-
-    addParagraph(
-        card,
-        "",
-        competitionName(match),
-        "kickoff"
-    );
-
-    addParagraph(
-        card,
-        "",
-        matchDate(match.utcDate) +
-            " | " + kickoffTime(match.utcDate) + " EAT",
-        "kickoff"
-    );
-
+  function predictionHTML(prediction) {
     if (!prediction || prediction.available !== true) {
-        const unavailable = document.createElement("p");
-        unavailable.className = "error";
-        unavailable.textContent =
-            "Prediction unavailable: " +
-            (prediction?.reason || "Prediction data was not returned by Cloudflare.");
+      const reason = prediction?.reason ||
+        "Insufficient recent match data for statistical analysis.";
 
-        card.appendChild(unavailable);
-
-        if (prediction) {
-            addParagraph(
-                card,
-                "Recent matches available: ",
-                "Home " + (prediction.homeMatches ?? 0) +
-                " | Away " + (prediction.awayMatches ?? 0),
-                "small"
-            );
-        }
-
-        return card;
+      return `
+        <p class="unavailable">
+          Prediction unavailable: ${escapeHTML(reason)}
+        </p>
+      `;
     }
 
-    addParagraph(
-        card,
-        "Home Win: ",
-        prediction.homeWin + "%",
-        "market"
-    );
+    return `
+      <div class="markets-title">MATCH PREDICTIONS</div>
 
-    addParagraph(
-        card,
-        "Draw: ",
-        prediction.draw + "%",
-        "market"
-    );
+      ${marketRow("Home Win", percentage(prediction.homeWin))}
+      ${marketRow("Draw", percentage(prediction.draw))}
+      ${marketRow("Away Win", percentage(prediction.awayWin))}
+      ${marketRow("Correct Score", prediction.correctScore)}
+      ${marketRow("Over 1.5 Goals", percentage(prediction.over15))}
+      ${marketRow("Over 2.5 Goals", percentage(prediction.over25))}
+      ${marketRow("Both Teams to Score", percentage(prediction.btts))}
+      ${marketRow("Expected Goals", prediction.expectedGoals)}
+      ${marketRow("Confidence", prediction.confidence)}
+    `;
+  }
 
-    addParagraph(
-        card,
-        "Away Win: ",
-        prediction.awayWin + "%",
-        "market"
-    );
+  function createMatchCard(match) {
+    const homeTeam = match.homeTeam?.name ||
+                     match.homeTeam ||
+                     "Home team";
 
-    const score = document.createElement("p");
-    score.className = "score";
-    score.textContent =
-        "Correct Score Estimate: " +
-        prediction.correctScore;
+    const awayTeam = match.awayTeam?.name ||
+                     match.awayTeam ||
+                     "Away team";
 
-    card.appendChild(score);
+    return `
+      <article class="match-card">
+        <div class="league-label">
+          ${escapeHTML(competitionName(match))}
+        </div>
 
-    addParagraph(
-        card,
-        "Over 1.5 Goals: ",
-        prediction.over15 + "%",
-        "market"
-    );
+        <div class="teams">
+          ${escapeHTML(homeTeam)}
+          <br>VS<br>
+          ${escapeHTML(awayTeam)}
+        </div>
 
-    addParagraph(
-        card,
-        "Over 2.5 Goals: ",
-        prediction.over25 + "%",
-        "market"
-    );
+        <div class="kickoff">
+          Kick-off: ${escapeHTML(formatKickoff(match))}
+        </div>
 
-    addParagraph(
-        card,
-        "BTTS - YES: ",
-        prediction.btts + "%",
-        "market"
-    );
+        ${predictionHTML(match.prediction)}
+      </article>
+    `;
+  }
 
-    addParagraph(
-        card,
-        "Expected Goals: ",
-        prediction.expectedHomeGoals + " - " +
-        prediction.expectedAwayGoals
-    );
+  function matchDate(match) {
+    const value = match.utcDate || match.date;
+    if (!value) return "";
+    return kampalaDate(value);
+  }
 
-    addParagraph(
-        card,
-        "Recent matches analysed: ",
-        "Home " + prediction.homeMatches +
-        " | Away " + prediction.awayMatches,
-        "small"
-    );
-
-    addParagraph(
-        card,
-        "Prediction confidence: ",
-        prediction.confidence || "Not specified",
-        "small"
-    );
-
-    const note = document.createElement("p");
-    note.className = "small";
-    note.textContent =
-        "Team-specific statistical estimate. Not a guaranteed result.";
-
-    card.appendChild(note);
-
-    return card;
-}
-
-// Load matches from Cloudflare.
-async function loadMatches() {
-    const status = document.getElementById("apiStatus");
-    const container = document.getElementById("matchesContainer");
-    const refreshButton = document.getElementById("refreshButton");
-
-    status.className = "status";
-    status.textContent = "Connecting to Cloudflare...";
-    container.replaceChildren();
-
+  async function loadMatches() {
     refreshButton.disabled = true;
-    refreshButton.textContent = "LOADING...";
+    statusElement.textContent = "Loading matches...";
+    matchesContainer.innerHTML =
+      '<div class="empty-message">Please wait while matches load...</div>';
 
     try {
-        const response = await fetch(
-            API_URL + "?_=" + Date.now(),
-            {
-                method: "GET",
-                cache: "no-store",
-                headers: {
-                    "Accept": "application/json"
-                }
-            }
-        );
+      const response = await fetch(API_URL, {
+        method: "GET",
+        cache: "no-store"
+      });
 
-        if (!response.ok) {
-            throw new Error(
-                "Cloudflare API returned HTTP " + response.status
-            );
-        }
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
 
-        const data = await response.json();
+      const data = await response.json();
 
-        if (!data || data.success !== true ||
-            !Array.isArray(data.matches)) {
-            throw new Error(
-                data?.error ||
-                "Cloudflare did not return a valid matches list."
-            );
-        }
+      if (!Array.isArray(data.matches)) {
+        throw new Error("The API response does not contain a matches list.");
+      }
 
-        const today = ugandaDate();
-        const tomorrow = shiftDate(today, 1);
+      const today = kampalaDate(new Date());
+      const tomorrowDate = new Date();
+      tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+      const tomorrow = kampalaDate(tomorrowDate);
 
-        // Only upcoming scheduled fixtures today and tomorrow.
-        const upcoming = data.matches.filter(match => {
-            if (!match.utcDate) return false;
+      const upcomingMatches = data.matches.filter(function (match) {
+        const date = matchDate(match);
+        const status = match.status || "SCHEDULED";
 
-            const kickoff = new Date(match.utcDate);
+        return (date === today || date === tomorrow) &&
+          ["SCHEDULED", "TIMED"].includes(status);
+      });
 
-            if (Number.isNaN(kickoff.getTime())) return false;
+      if (upcomingMatches.length === 0) {
+        statusElement.textContent = "Data service connected.";
+        matchesContainer.innerHTML = `
+          <div class="empty-message">
+            No upcoming matches were returned for today or tomorrow.
+            Please refresh later.
+          </div>
+        `;
+        return;
+      }
 
-            const date = ugandaDate(kickoff);
+      const todayMatches = upcomingMatches.filter(
+        match => matchDate(match) === today
+      );
 
-            return (
-                (date === today || date === tomorrow) &&
-                ["SCHEDULED", "TIMED"].includes(match.status)
-            );
-        });
+      const tomorrowMatches = upcomingMatches.filter(
+        match => matchDate(match) === tomorrow
+      );
 
-        upcoming.sort(
-            (a, b) =>
-                new Date(a.utcDate) - new Date(b.utcDate)
-        );
+      let html = "";
 
-        if (upcoming.length === 0) {
-            status.textContent =
-                "Cloudflare API connected, but no scheduled fixtures were returned for today or tomorrow.";
+      if (todayMatches.length) {
+        html += `<h2 class="date-heading">TODAY - ${formatDate(today)}</h2>`;
+        html += todayMatches.map(createMatchCard).join("");
+      }
 
-            const message = document.createElement("p");
-            message.textContent =
-                "Please refresh later. No old fixtures or invented matches will be displayed.";
+      if (tomorrowMatches.length) {
+        html += `<h2 class="date-heading">TOMORROW - ${formatDate(tomorrow)}</h2>`;
+        html += tomorrowMatches.map(createMatchCard).join("");
+      }
 
-            container.appendChild(message);
-            return;
-        }
+      matchesContainer.innerHTML = html;
 
-        const groups = [
-            { date: today, title: "TODAY'S MATCHES" },
-            { date: tomorrow, title: "TOMORROW'S MATCHES" }
-        ];
+      const predictionCount = upcomingMatches.filter(
+        match => match.prediction?.available === true
+      ).length;
 
-        let displayed = 0;
-
-        for (const group of groups) {
-            const groupMatches = upcoming.filter(
-                match => ugandaDate(new Date(match.utcDate)) === group.date
-            );
-
-            if (groupMatches.length === 0) continue;
-
-            const dateHeading = document.createElement("div");
-            dateHeading.className = "section-title";
-            dateHeading.textContent = group.title;
-            container.appendChild(dateHeading);
-
-            let currentCompetition = "";
-
-            for (const match of groupMatches) {
-                const competition = competitionName(match);
-
-                if (competition !== currentCompetition) {
-                    currentCompetition = competition;
-
-                    const heading = document.createElement("div");
-                    heading.className = "section-title";
-                    heading.textContent = competition;
-
-                    container.appendChild(heading);
-                }
-
-                container.appendChild(createMatchCard(match));
-                displayed++;
-            }
-        }
-
-        status.textContent =
-            "CONNECTED SUCCESSFULLY | " +
-            displayed +
-            " upcoming fixtures loaded from Cloudflare. | Uganda time (EAT).";
+      statusElement.textContent =
+        `${upcomingMatches.length} upcoming matches | ` +
+        `${predictionCount} with available predictions`;
 
     } catch (error) {
-        status.className = "status error";
-        status.textContent =
-            "Unable to load fixtures: " +
-            error.message;
+      console.error("BOAZ FOOTBALL API error:", error);
 
-        const message = document.createElement("p");
-        message.textContent =
-            "Please check your Cloudflare Worker deployment and FOOTBALL_API_KEY secret.";
+      statusElement.textContent = "Unable to load matches.";
 
-        container.appendChild(message);
-
+      matchesContainer.innerHTML = `
+        <div class="empty-message">
+          <strong>Football data connection error.</strong>
+          <p>${escapeHTML(error.message)}</p>
+          Please try refreshing the page. If this continues,
+          the Cloudflare API or its response needs checking.
+        </div>
+      `;
     } finally {
-        refreshButton.disabled = false;
-        refreshButton.textContent = "REFRESH MATCHES";
+      refreshButton.disabled = false;
     }
-}
+  }
 
-// Start the page.
-document.getElementById("refreshButton").addEventListener(
-    "click",
-    loadMatches
-);
+  refreshButton.addEventListener("click", loadMatches);
 
-displayDate();
-loadMatches();
+  loadMatches();
 
-// Refresh automatically every five minutes.
-setInterval(loadMatches, 5 * 60 * 1000);
-
+  setInterval(loadMatches, 5 * 60 * 1000);
 </script>
 
 </body>
