@@ -3,7 +3,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Serve website files.
+    // Serve website assets.
     if (url.pathname !== "/api/matches") {
       if (env.ASSETS) return env.ASSETS.fetch(request);
 
@@ -20,7 +20,7 @@ export default {
     }
 
     if (request.method !== "GET") {
-      return json({ error: "Method not allowed" }, 405);
+      return json({ success: false, error: "Method not allowed" }, 405);
     }
 
     if (!env.FOOTBALL_API_KEY) {
@@ -31,7 +31,6 @@ export default {
     }
 
     try {
-      // Uganda date.
       function ugandaDate(date = new Date()) {
         const parts = new Intl.DateTimeFormat("en-CA", {
           timeZone: "Africa/Kampala",
@@ -41,10 +40,7 @@ export default {
         }).formatToParts(date);
 
         const values = {};
-
-        for (const p of parts) {
-          values[p.type] = p.value;
-        }
+        for (const p of parts) values[p.type] = p.value;
 
         return `${values.year}-${values.month}-${values.day}`;
       }
@@ -58,13 +54,54 @@ export default {
       const today = ugandaDate();
       const tomorrow = shiftDate(today, 1);
       const historyStart = shiftDate(today, -180);
-      const yesterday = shiftDate(today, -1);
 
-      // Football-data API.
-      async function apiFetch(path) {
+      // Limit API requests to protect the free API allowance.
+      // One request is reserved for fixtures.
+      let networkRequests = 0;
+      const maxRequests = 9;
+
+      // API helper with Cloudflare history caching.
+      async function apiFetch(path, cacheSeconds = 0) {
+        let cache = null;
+        let cacheKey = null;
+
+        if (
+          cacheSeconds > 0 &&
+          typeof caches !== "undefined" &&
+          caches.default
+        ) {
+          cache = caches.default;
+
+          cacheKey = new Request(
+            new URL(
+              "/__boaz_cache/" + encodeURIComponent(path),
+              url.origin
+            ).toString()
+          );
+
+          try {
+            const cached = await cache.match(cacheKey);
+
+            if (cached) {
+              return await cached.json();
+            }
+          } catch (error) {
+            // Continue with the live API if cache is unavailable.
+          }
+        }
+
+        if (networkRequests >= maxRequests) {
+          throw new Error(
+            "API request limit reached. Remaining teams will be checked on the next refresh."
+          );
+        }
+
+        networkRequests++;
+
         const response = await fetch(
           `https://api.football-data.org/v4${path}`,
           {
+            method: "GET",
             headers: {
               "X-Auth-Token": env.FOOTBALL_API_KEY,
               "Accept": "application/json"
@@ -72,18 +109,36 @@ export default {
           }
         );
 
-        if (!response.ok) {
-          const message = await response.text();
+        const body = await response.text();
 
+        if (!response.ok) {
           throw new Error(
-            `Football API error ${response.status}: ${message.slice(0, 200)}`
+            `Football API error ${response.status}: ${body.slice(0, 200)}`
           );
         }
 
-        return response.json();
+        const data = JSON.parse(body);
+
+        if (cache && cacheKey) {
+          try {
+            await cache.put(
+              cacheKey,
+              new Response(body, {
+                headers: {
+                  "Content-Type": "application/json",
+                  "Cache-Control": `public, max-age=${cacheSeconds}`
+                }
+              })
+            );
+          } catch (error) {
+            // Live results remain usable if caching fails.
+          }
+        }
+
+        return data;
       }
 
-      // 1. Get today's and tomorrow's fixtures.
+      // 1. Retrieve fixtures.
       const fixtureData = await apiFetch(
         `/matches?dateFrom=${today}&dateTo=${tomorrow}&limit=500`
       );
@@ -92,64 +147,88 @@ export default {
         ? fixtureData.matches
         : [];
 
-      // 2. Identify competitions.
-      const competitionCodes = [
-        ...new Set(
-          fixtures
-            .map(m => m.competition?.code)
-            .filter(Boolean)
-        )
-      ];
+      // Only upcoming scheduled fixtures.
+      const upcoming = fixtures
+        .filter(match => {
+          if (!match.utcDate) return false;
 
-      // 3. Download historical results SEQUENTIALLY.
-      // This avoids sending many API requests simultaneously.
-      const uniqueHistory = new Map();
+          const kickoff = new Date(match.utcDate);
+
+          if (Number.isNaN(kickoff.getTime())) return false;
+
+          const date = ugandaDate(kickoff);
+
+          return (
+            (date === today || date === tomorrow) &&
+            ["SCHEDULED", "TIMED"].includes(match.status)
+          );
+        })
+        .sort(
+          (a, b) =>
+            new Date(a.utcDate) - new Date(b.utcDate)
+        );
+
+      // 2. Collect all teams in upcoming fixtures.
+      const teams = new Map();
+
+      for (const match of upcoming) {
+        if (match.homeTeam?.id) {
+          teams.set(match.homeTeam.id, match.homeTeam);
+        }
+
+        if (match.awayTeam?.id) {
+          teams.set(match.awayTeam.id, match.awayTeam);
+        }
+      }
+
+      // 3. Retrieve each team's own recent completed matches.
+      const teamHistory = new Map();
       const historyErrors = [];
 
-      for (const code of competitionCodes) {
+      for (const [teamId, team] of teams) {
         try {
-          const data = await apiFetch(
-            `/matches?dateFrom=${historyStart}&dateTo=${yesterday}&status=FINISHED&competitions=${encodeURIComponent(code)}&limit=500`
+          const result = await apiFetch(
+            `/teams/${teamId}/matches?dateFrom=${historyStart}&dateTo=${today}&status=FINISHED&limit=20`,
+            1800
           );
 
-          const results = Array.isArray(data.matches)
-            ? data.matches
+          const validMatches = Array.isArray(result.matches)
+            ? result.matches.filter(match => {
+                const hg = match.score?.fullTime?.home;
+                const ag = match.score?.fullTime?.away;
+
+                return (
+                  match.status === "FINISHED" &&
+                  Number.isFinite(hg) &&
+                  Number.isFinite(ag)
+                );
+              })
             : [];
 
-          for (const match of results) {
-            uniqueHistory.set(match.id, match);
-          }
+          teamHistory.set(teamId, validMatches);
 
         } catch (error) {
+          teamHistory.set(teamId, []);
+
           historyErrors.push({
-            competition: code,
+            team: team.name,
+            teamId,
             error: error.message
           });
         }
       }
 
-      const history = [...uniqueHistory.values()];
-
-      // 4. Get the five most recent VALID results for each team.
+      // 4. Calculate recent team statistics.
       function teamStats(teamId, beforeDate) {
-        const recent = history
-          .filter(m => {
-            if (m.status !== "FINISHED") return false;
+        const results = teamHistory.get(teamId) || [];
 
-            const kickoff = new Date(m.utcDate);
-
-            if (Number.isNaN(kickoff.getTime())) return false;
-            if (kickoff >= beforeDate) return false;
-
-            const hg = m.score?.fullTime?.home;
-            const ag = m.score?.fullTime?.away;
-
-            if (!Number.isFinite(hg) ||
-                !Number.isFinite(ag)) return false;
+        const recent = results
+          .filter(match => {
+            const date = new Date(match.utcDate);
 
             return (
-              m.homeTeam?.id === teamId ||
-              m.awayTeam?.id === teamId
+              !Number.isNaN(date.getTime()) &&
+              date < beforeDate
             );
           })
           .sort(
@@ -160,17 +239,21 @@ export default {
 
         let gf = 0;
         let ga = 0;
+        let homePlayed = 0;
+        let awayPlayed = 0;
 
-        for (const m of recent) {
-          const hg = m.score.fullTime.home;
-          const ag = m.score.fullTime.away;
+        for (const match of recent) {
+          const hg = match.score.fullTime.home;
+          const ag = match.score.fullTime.away;
 
-          if (m.homeTeam.id === teamId) {
+          if (match.homeTeam?.id === teamId) {
             gf += hg;
             ga += ag;
-          } else {
+            homePlayed++;
+          } else if (match.awayTeam?.id === teamId) {
             gf += ag;
             ga += hg;
+            awayPlayed++;
           }
         }
 
@@ -179,11 +262,13 @@ export default {
         return {
           played,
           gf: played ? gf / played : 0,
-          ga: played ? ga / played : 0
+          ga: played ? ga / played : 0,
+          homePlayed,
+          awayPlayed
         };
       }
 
-      // 5. Poisson model.
+      // 5. Poisson calculations.
       function factorial(n) {
         let result = 1;
 
@@ -202,21 +287,16 @@ export default {
         );
       }
 
-      // 6. Analyse fixtures.
+      // 6. Generate predictions.
       function analyse(match) {
         const kickoff = new Date(match.utcDate);
-
         const homeId = match.homeTeam?.id;
         const awayId = match.awayTeam?.id;
 
-        if (
-          !homeId ||
-          !awayId ||
-          Number.isNaN(kickoff.getTime())
-        ) {
+        if (!homeId || !awayId) {
           return {
             available: false,
-            reason: "Missing team or fixture information."
+            reason: "Missing team information."
           };
         }
 
@@ -226,7 +306,7 @@ export default {
         if (home.played < 3 || away.played < 3) {
           return {
             available: false,
-            reason: "Insufficient valid recent match data.",
+            reason: "Insufficient recent match data.",
             homeMatches: home.played,
             awayMatches: away.played
           };
@@ -278,10 +358,7 @@ export default {
 
             if (h + a >= 2) over15 += probability;
             if (h + a >= 3) over25 += probability;
-
-            if (h > 0 && a > 0) {
-              btts += probability;
-            }
+            if (h > 0 && a > 0) btts += probability;
 
             if (probability > bestProbability) {
               bestProbability = probability;
@@ -306,13 +383,8 @@ export default {
           over25: percent(over25),
           btts: percent(btts),
 
-          expectedHomeGoals: Number(
-            homeGoals.toFixed(2)
-          ),
-
-          expectedAwayGoals: Number(
-            awayGoals.toFixed(2)
-          ),
+          expectedHomeGoals: Number(homeGoals.toFixed(2)),
+          expectedAwayGoals: Number(awayGoals.toFixed(2)),
 
           homeMatches: home.played,
           awayMatches: away.played,
@@ -324,58 +396,41 @@ export default {
         };
       }
 
-      // 7. Upcoming scheduled matches.
-      const matches = fixtures
-        .filter(m => {
-          if (!m.utcDate) return false;
+      // 7. Attach predictions to fixtures.
+      const matches = upcoming.map(match => ({
+        ...match,
+        prediction: analyse(match)
+      }));
 
-          const kickoff = new Date(m.utcDate);
-
-          if (Number.isNaN(kickoff.getTime())) {
-            return false;
-          }
-
-          const date = ugandaDate(kickoff);
-
-          return (
-            (date === today || date === tomorrow) &&
-            ["SCHEDULED", "TIMED"].includes(m.status)
-          );
-        })
-        .sort(
-          (a, b) =>
-            new Date(a.utcDate) - new Date(b.utcDate)
-        )
-        .map(m => ({
-          ...m,
-          prediction: analyse(m)
-        }));
-
-      const availablePredictions = matches.filter(
-        m => m.prediction.available
+      const predictionsAvailable = matches.filter(
+        match => match.prediction.available
       ).length;
 
-      // 8. Return results.
+      const historyMatches = new Set(
+        [...teamHistory.values()]
+          .flat()
+          .map(match => match.id)
+      ).size;
+
+      // 8. Return diagnostic information and predictions.
       return json({
         success: true,
-
         date: today,
         tomorrow,
-
         timezone: "Africa/Kampala",
 
         count: matches.length,
+        predictionsAvailable,
+        predictionsUnavailable: matches.length - predictionsAvailable,
 
-        predictionsAvailable: availablePredictions,
+        teamsRequested: teams.size,
+        teamsWithHistory: [...teamHistory.values()]
+          .filter(matches => matches.length > 0).length,
 
-        predictionsUnavailable:
-          matches.length - availablePredictions,
-
-        historyMatches: history.length,
-
+        historyMatches,
         historyStart,
 
-        competitions: competitionCodes,
+        apiRequests,
 
         historyErrors,
 
@@ -391,7 +446,7 @@ export default {
       return json({
         success: false,
         error: error.message ||
-          "Unable to retrieve football matches."
+          "Unable to retrieve football information."
       }, 502);
     }
   }
