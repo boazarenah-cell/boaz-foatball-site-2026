@@ -2,229 +2,170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d18">
-<meta name="description" content="BOAZ FOOTBALL today's football predictions and analysis">
-<title>BOAZ FOOTBALL - Predictions</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-*{box-sizing:border-box}
-html,body{
- margin:0;padding:0;
- background:#080d18!important;
- color:#fff!important;
- font-family:Arial,sans-serif;
- font-size:18px
-}
-header{
- background:#101a2b;
- border-bottom:2px solid #00ff41;
- text-align:center;padding:22px 10px
-}
-header h1{color:#00ff41;font-size:32px;font-weight:900;margin:0}
-header p{color:#fff}
-main{padding:12px;max-width:950px;margin:auto}
-h2{color:#00ff41;text-align:center}
-#status{text-align:center;color:#69ff8c}
-.match{
- background:#142238;
- border:2px solid #087a35;
- border-radius:12px;
- padding:18px;margin:15px 0
-}
-.match h3{
- color:#fff;font-size:23px;
- text-align:center;font-weight:900
-}
-.league{color:#00ff41;font-weight:bold}
-.info{color:#69ff8c;font-weight:bold}
-.prediction{
- border-top:1px solid #087a35;
- margin-top:12px;padding-top:12px;
- color:#69ff8c;font-weight:bold;
- line-height:1.9
-}
-.score{color:#00ff41;font-size:25px}
-.warning{color:#ffc766}
-.error{color:#ff7777;text-align:center}
-footer{
- background:#101a2b;text-align:center;
- padding:25px 10px;
- border-top:2px solid #00ff41;
- margin-top:25px
-}
-footer a{color:#00ff41;font-weight:bold}
-</style>
+    <meta name="theme-color" content="#080d18">
+    <meta name="description" content="BOAZ FOOTBALL - Football predictions, correct scores and match analysis.">
+
+    <title>BOAZ FOOTBALL - Football Predictions</title>
+
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./boaz-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+        .site-footer {
+            background: #101a2b;
+            border-top: 2px solid #00ff41;
+            color: #ffffff;
+            text-align: center;
+            padding: 25px 15px;
+            margin-top: 30px;
+        }
+
+        .site-footer h2 {
+            color: #00ff41;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px 22px;
+            margin: 20px 0;
+        }
+
+        .footer-links a {
+            color: #69ff8c;
+            font-weight: bold;
+            text-decoration: none;
+            padding: 8px;
+        }
+
+        .footer-links a:hover {
+            color: #00ff41;
+            text-decoration: underline;
+        }
+
+        .footer-whatsapp {
+            display: inline-block;
+            background: #00ff41;
+            color: #080d18 !important;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 10px;
+        }
+
+        .footer-whatsapp-number {
+            color: #69ff8c;
+            font-weight: bold;
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-<h1>BOAZ FOOTBALL</h1>
-<p>Football Predictions | Match Analysis</p>
+<header class="header" id="home">
+    <h1>BOAZ FOOTBALL</h1>
+    <p>Football Predictions | Match Analysis</p>
 </header>
 
-<main>
-<h2>⚽ TODAY'S FOOTBALL PREDICTIONS</h2>
-<p id="status">Loading today's football analysis...</p>
-<div id="matches"></div>
+<main class="container">
+
+    <section class="welcome">
+        <h2>WELCOME TO BOAZ FOOTBALL</h2>
+
+        <p>
+            Your destination for football match predictions,
+            correct scores and football analysis.
+        </p>
+    </section>
+
+    <section class="match-card">
+        <h2>Today's Football Predictions</h2>
+
+        <p>
+            Explore football predictions from popular leagues
+            around the world.
+        </p>
+
+        <a href="./prediction.html">
+            VIEW ALL PREDICTIONS
+        </a>
+    </section>
+
+    <section class="match-card">
+        <h2>Our Prediction Markets</h2>
+
+        <p>1X2 Match Predictions</p>
+        <p>Correct Score Predictions</p>
+        <p>Over 1.5 Goals</p>
+        <p>Over 2.5 Goals</p>
+        <p>Both Teams To Score (BTTS)</p>
+    </section>
+
+    <section class="match-card">
+        <h2>Popular Football Leagues</h2>
+
+        <p>English Premier League</p>
+        <p>Spanish La Liga</p>
+        <p>Italian Serie A</p>
+        <p>German Bundesliga</p>
+        <p>French Ligue 1</p>
+        <p>UEFA Champions League</p>
+        <p>UEFA Europa League</p>
+        <p>Dutch Eredivisie</p>
+        <p>Scottish Premiership</p>
+    </section>
+
 </main>
 
-<footer>
-<p>BOAZ FOOTBALL © 2026</p>
-<p>Football predictions and match analysis</p>
-<p>
-<a href="https://wa.me/256777232502">
-Contact Us on WhatsApp: +256777232502
-</a>
-</p>
+<footer class="site-footer">
+
+    <h2>BOAZ FOOTBALL</h2>
+
+    <p>Football Predictions | Match Analysis</p>
+
+    <nav class="footer-links" aria-label="Important website pages">
+        <a href="./about.html">ABOUT US</a>
+        <a href="./privacy.html">PRIVACY POLICY</a>
+        <a href="./terms.html">TERMS &amp; CONDITIONS</a>
+    </nav>
+
+    <p>Contact Us on WhatsApp</p>
+
+    <p class="footer-whatsapp-number">
+        +256 777 232502
+    </p>
+
+    <a class="footer-whatsapp"
+       href="https://wa.me/256777232502"
+       target="_blank"
+       rel="noopener noreferrer">
+        CONTACT US ON WHATSAPP
+    </a>
+
+    <p>
+        © 2026 BOAZ FOOTBALL. All rights reserved.
+    </p>
+
 </footer>
 
 <script>
-const API_URL =
-"https://boaz-foatball-site-2026.boazarenah.workers.dev/api/matches";
-
-function ugandaDate(date){
- return new Intl.DateTimeFormat("en-CA",{
-  timeZone:"Africa/Kampala",
-  year:"numeric",
-  month:"2-digit",
-  day:"2-digit"
- }).format(date);
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(function () {
+                console.log("BOAZ FOOTBALL app is ready");
+            })
+            .catch(function (error) {
+                console.log("App registration failed:", error);
+            });
+    });
 }
-
-function addText(parent,tag,cls,value){
- const el=document.createElement(tag);
- el.className=cls;
- el.textContent=value;
- parent.appendChild(el);
- return el;
-}
-
-async function loadMatches(){
-
- const container=document.getElementById("matches");
- const status=document.getElementById("status");
-
- try{
-  const response=await fetch(API_URL,{
-   method:"GET",
-   cache:"no-store"
-  });
-
-  if(!response.ok){
-   throw new Error("Cloudflare API error: "+response.status);
-  }
-
-  const data=await response.json();
-
-  if(!Array.isArray(data.matches)){
-   throw new Error(data.error||"Invalid match data");
-  }
-
-  container.replaceChildren();
-
-  const now=new Date();
-  const today=ugandaDate(now);
-
-  const todayMatches=data.matches.filter(m=>{
-   if(!m.utcDate) return false;
-
-   const kickoff=new Date(m.utcDate);
-
-   return !isNaN(kickoff.getTime()) &&
-    ugandaDate(kickoff)===today &&
-    kickoff>now &&
-    ["SCHEDULED","TIMED"].includes(m.status);
-  });
-
-  todayMatches.sort((a,b)=>
-   new Date(a.utcDate)-new Date(b.utcDate)
-  );
-
-  if(todayMatches.length===0){
-   status.textContent=
-    "No upcoming scheduled matches today. Check again later.";
-   return;
-  }
-
-  todayMatches.forEach(m=>{
-
-   const card=document.createElement("div");
-   card.className="match";
-
-   addText(card,"div","league",
-    m.competition?.name||"Football");
-
-   addText(card,"h3","",
-    (m.homeTeam?.name||"Home")+" vs "+
-    (m.awayTeam?.name||"Away"));
-
-   const time=new Date(m.utcDate).toLocaleTimeString(
-    "en-UG",{
-     hour:"2-digit",
-     minute:"2-digit",
-     timeZone:"Africa/Kampala"
-    }
-   );
-
-   addText(card,"p","info","Kick-off: "+time+" EAT");
-
-   const p=m.prediction;
-
-   if(!p||!p.available){
-    addText(card,"p","warning",
-     "Prediction unavailable: "+
-     (p?.reason||"Insufficient recent match data"));
-    container.appendChild(card);
-    return;
-   }
-
-   const section=document.createElement("div");
-   section.className="prediction";
-
-   const lines=[
-    ["HOME WIN",p.homeWin],
-    ["DRAW",p.draw],
-    ["AWAY WIN",p.awayWin],
-    ["OVER 1.5 GOALS",p.over15],
-    ["OVER 2.5 GOALS",p.over25],
-    ["BOTH TEAMS TO SCORE",p.btts]
-   ];
-
-   lines.forEach(([label,value])=>{
-    addText(section,"div","",label+": "+value+"%");
-   });
-
-   addText(section,"div","score",
-    "Predicted score: "+p.correctScore);
-
-   addText(section,"div","",
-    "Confidence: "+p.confidence);
-
-   addText(section,"div","",
-    "Recent matches analysed: Home "+
-    (p.sampleSize?.home??0)+
-    " | Away "+(p.sampleSize?.away??0));
-
-   card.appendChild(section);
-   container.appendChild(card);
-  });
-
-  status.textContent=
-   todayMatches.length+
-   " upcoming matches today | Statistical analysis | Uganda time";
-
- }catch(error){
-  status.textContent="Unable to load today's predictions.";
-  container.replaceChildren();
-  addText(container,"p","error",error.message);
- }
-}
-
-loadMatches();
-setInterval(loadMatches,300000);
 </script>
 
 </body>
