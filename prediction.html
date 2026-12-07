@@ -2,215 +2,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d18">
-  <meta name="description" content="BOAZ FOOTBALL upcoming fixtures and match predictions.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="BOAZ FOOTBALL Champions League Matchday 6 predictions and analysis.">
 
-  <title>BOAZ FOOTBALL - Match Predictions</title>
+<title>BOAZ FOOTBALL - Match Predictions</title>
 
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./boaz-icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./boaz-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
 
-  <style>
-    body {
-      background: #080d18 !important;
-      color: #fff !important;
-      font-family: Arial, sans-serif;
-      margin: 0;
-    }
-
-    header {
-      background: #101a2b;
-      border-bottom: 3px solid #00ff41;
-      padding: 22px 12px;
-      text-align: center;
-    }
-
-    header h1 {
-      color: #00ff41;
-      font-size: 30px;
-      font-weight: 900;
-      margin: 0 0 8px;
-    }
-
-    header p {
-      font-size: 16px;
-      margin: 0;
-    }
-
-    .container {
-      max-width: 950px;
-      margin: 20px auto;
-      padding: 0 12px;
-    }
-
-    .intro {
-      text-align: center;
-      color: #69ff8c;
-      font-size: 16px;
-      line-height: 1.5;
-    }
-
-    .toolbar {
-      background: #142238;
-      border: 1px solid #087a35;
-      border-radius: 10px;
-      padding: 15px;
-      margin: 18px 0;
-      text-align: center;
-    }
-
-    #apiStatus {
-      color: #69ff8c;
-      font-size: 15px;
-      margin: 0 0 12px;
-      overflow-wrap: anywhere;
-    }
-
-    button {
-      background: #00ff41;
-      color: #080d18;
-      border: 0;
-      border-radius: 7px;
-      padding: 12px 20px;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    .date-heading {
-      color: #00ff41;
-      font-size: 22px;
-      margin: 25px 0 12px;
-      border-bottom: 1px solid #087a35;
-      padding-bottom: 8px;
-    }
-
-    .match-card {
-      background: #142238;
-      border: 1px solid #087a35;
-      border-radius: 12px;
-      padding: 17px;
-      margin-bottom: 16px;
-    }
-
-    .league-label {
-      color: #00ff41;
-      font-size: 15px;
-      font-weight: 900;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .teams {
-      color: #fff;
-      font-size: 21px;
-      font-weight: 900;
-      line-height: 1.5;
-      margin-bottom: 8px;
-    }
-
-    .kickoff {
-      color: #69ff8c;
-      font-size: 15px;
-      margin-bottom: 14px;
-    }
-
-    .markets-title {
-      color: #00ff41;
-      font-size: 17px;
-      font-weight: 900;
-      border-top: 1px solid #087a35;
-      padding-top: 13px;
-      margin-top: 10px;
-    }
-
-    .market {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: #fff;
-      font-size: 16px;
-      padding: 9px 0;
-      border-bottom: 1px solid #263a50;
-    }
-
-    .market strong {
-      color: #69ff8c;
-      text-align: right;
-    }
-
-    .unavailable {
-      color: #ffd166;
-      font-size: 15px;
-      line-height: 1.5;
-      margin-top: 12px;
-    }
-
-    .empty-message {
-      background: #142238;
-      border: 1px solid #087a35;
-      border-radius: 10px;
-      padding: 18px;
-      color: #fff;
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    .disclaimer {
-      color: #bbb;
-      font-size: 13px;
-      line-height: 1.5;
-      text-align: center;
-      margin: 25px 5px;
-    }
-
-    .back-link {
-      display: block;
-      text-align: center;
-      color: #00ff41;
-      font-size: 17px;
-      font-weight: bold;
-      text-decoration: none;
-      margin: 25px 0;
-    }
-
-    footer {
-      background: #101a2b;
-      border-top: 2px solid #087a35;
-      text-align: center;
-      padding: 22px 12px;
-      margin-top: 30px;
-    }
-
-    footer a {
-      color: #69ff8c;
-      font-weight: bold;
-      text-decoration: none;
-    }
-
-    footer p {
-      color: #69ff8c;
-      font-size: 16px;
-    }
-
-    @media (max-width: 480px) {
-      .teams {
-        font-size: 19px;
-      }
-
-      .market {
-        font-size: 15px;
-      }
-    }
-  </style>
+<style>
+body {
+  background:#080d18 !important;
+  color:#fff !important;
+  font-family:Arial,sans-serif;
+  margin:0;
+}
+header {
+  background:#101a2b;
+  border-bottom:3px solid #00ff41;
+  padding:22px 12px;
+  text-align:center;
+}
+header h1 {
+  color:#00ff41;
+  font-size:30px;
+  font-weight:900;
+  margin:0 0 8px;
+}
+header p {font-size:16px;margin:0}
+.container {
+  max-width:950px;
+  margin:20px auto;
+  padding:0 12px;
+}
+.intro {
+  text-align:center;
+  color:#69ff8c;
+  font-size:16px;
+  line-height:1.6;
+}
+.toolbar {
+  background:#142238;
+  border:1px solid #087a35;
+  border-radius:10px;
+  padding:15px;
+  margin:18px 0;
+  text-align:center;
+}
+.toolbar p {
+  color:#69ff8c;
+  font-weight:bold;
+  line-height:1.5;
+}
+.date-heading {
+  color:#00ff41;
+  font-size:22px;
+  margin:28px 0 14px;
+  border-bottom:1px solid #087a35;
+  padding-bottom:9px;
+}
+.match-card {
+  background:#142238;
+  border:1px solid #087a35;
+  border-radius:12px;
+  padding:17px;
+  margin-bottom:16px;
+}
+.league-label {
+  color:#00ff41;
+  font-size:15px;
+  font-weight:900;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+.teams {
+  color:#fff;
+  font-size:21px;
+  font-weight:900;
+  line-height:1.5;
+  margin-bottom:8px;
+}
+.kickoff {
+  color:#69ff8c;
+  font-size:15px;
+  margin-bottom:14px;
+}
+.markets-title {
+  color:#00ff41;
+  font-size:17px;
+  font-weight:900;
+  border-top:1px solid #087a35;
+  padding-top:13px;
+  margin-top:10px;
+}
+.market {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  color:#fff;
+  font-size:16px;
+  padding:9px 0;
+  border-bottom:1px solid #263a50;
+}
+.market strong {
+  color:#69ff8c;
+  text-align:right;
+}
+.pick {
+  color:#00ff41;
+  font-size:17px;
+  font-weight:900;
+  margin:12px 0;
+  padding:11px;
+  background:#0b1926;
+  border-radius:7px;
+}
+.disclaimer {
+  color:#bbb;
+  font-size:13px;
+  line-height:1.6;
+  text-align:center;
+  margin:25px 5px;
+}
+.back-link {
+  display:block;
+  text-align:center;
+  color:#00ff41;
+  font-size:17px;
+  font-weight:bold;
+  text-decoration:none;
+  margin:25px 0;
+}
+footer {
+  background:#101a2b;
+  border-top:2px solid #087a35;
+  text-align:center;
+  padding:22px 12px;
+  margin-top:30px;
+}
+footer a {
+  color:#69ff8c;
+  font-weight:bold;
+  text-decoration:none;
+}
+footer p {
+  color:#69ff8c;
+  font-size:16px;
+}
+@media(max-width:480px) {
+  .teams {font-size:19px}
+  .market {font-size:15px}
+}
+</style>
 </head>
 
 <body>
@@ -222,288 +168,384 @@
 
 <main class="container">
 
-  <p class="intro">
-    Upcoming football fixtures and statistical match analysis.
-    All kickoff times are shown in Uganda time (EAT).
-  </p>
+<p class="intro">
+  UEFA CHAMPIONS LEAGUE 2026/27<br>
+  MATCHDAY 6 | 8–9 DECEMBER 2026<br>
+  All kick-off times are Uganda time (EAT).
+</p>
 
-  <section class="toolbar">
-    <p id="apiStatus">Connecting to the football data service...</p>
-    <button id="refreshButton" type="button">REFRESH MATCHES</button>
-  </section>
+<section class="toolbar">
+  <p>18 CHAMPIONS LEAGUE MATCHES</p>
+  <p>MANUALLY PREPARED BOAZ PREDICTIONS</p>
+  <p>No external API required.</p>
+</section>
 
-  <section id="matchesContainer">
-    <div class="empty-message">Loading upcoming matches...</div>
-  </section>
+<section id="matchesContainer"></section>
 
-  <p class="disclaimer">
-    Predictions are statistical estimates, not guaranteed results.
-    Please make responsible decisions.
-  </p>
+<p class="disclaimer">
+  IMPORTANT: These are provisional editorial predictions
+  prepared by BOAZ FOOTBALL. Probabilities are estimates,
+  not verified statistical model outputs or guaranteed results.
+  Football outcomes are unpredictable. Please make responsible
+  betting decisions.
+</p>
 
-  <a class="back-link" href="./index.html">← BACK TO HOME</a>
+<a class="back-link" href="./index.html">← BACK TO HOME</a>
 
 </main>
 
 <footer>
   <a href="https://wa.me/256777232502"
-     target="_blank"
-     rel="noopener">
+     target="_blank" rel="noopener">
     Contact Us on WhatsApp
   </a>
   <p>+256 777 232502</p>
+  <p>BOAZ FOOTBALL © 2026</p>
 </footer>
 
 <script>
-  // Use the Cloudflare Worker directly so this page can work
-  // from both GitHub Pages and the Cloudflare website.
-  const API_URL =
-    "https://boaz-foatball-site-2026.boazarenah.workers.dev/api/matches";
 
-  const statusElement = document.getElementById("apiStatus");
-  const matchesContainer = document.getElementById("matchesContainer");
-  const refreshButton = document.getElementById("refreshButton");
+// MANUAL CHAMPIONS LEAGUE PREDICTIONS
+// All kick-off times are Uganda time (EAT).
 
-  function kampalaDate(dateValue) {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Africa/Kampala",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date(dateValue));
-  }
+const matches = [
 
-  function formatDate(dateString) {
-    const date = new Date(dateString + "T12:00:00+03:00");
+{
+ date:"2026-12-08",
+ time:"20:45",
+ home:"Viking",
+ away:"Feyenoord",
+ homeWin:29, draw:25, awayWin:46,
+ score:"1-2",
+ over15:82, over25:65, btts:64,
+ pick:"Feyenoord Win",
+ confidence:"Medium"
+},
 
-    return new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Africa/Kampala",
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }).format(date);
-  }
+{
+ date:"2026-12-08",
+ time:"20:45",
+ home:"Villarreal",
+ away:"Sabah",
+ homeWin:70, draw:18, awayWin:12,
+ score:"3-0",
+ over15:88, over25:68, btts:32,
+ pick:"Villarreal Win",
+ confidence:"High"
+},
 
-  function formatKickoff(match) {
-    const dateValue = match.utcDate || match.date;
+{
+ date:"2026-12-08",
+ time:"23:00",
+ home:"AEK Athens",
+ away:"Galatasaray",
+ homeWin:29, draw:27, awayWin:44,
+ score:"1-2",
+ over15:78, over25:58, btts:57,
+ pick:"Galatasaray Win",
+ confidence:"Medium"
+},
 
-    if (!dateValue) return "Kick-off time unavailable";
+{
+ date:"2026-12-08",
+ time:"23:00",
+ home:"Roma",
+ away:"Sporting CP",
+ homeWin:43, draw:29, awayWin:28,
+ score:"2-1",
+ over15:76, over25:51, btts:52,
+ pick:"Roma Win",
+ confidence:"Medium"
+},
 
-    return new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Africa/Kampala",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
-    }).format(new Date(dateValue)) + " EAT";
-  }
+{
+ date:"2026-12-08",
+ time:"23:00",
+ home:"Aston Villa",
+ away:"Paris Saint-Germain",
+ homeWin:29, draw:25, awayWin:46,
+ score:"1-2",
+ over15:84, over25:68, btts:65,
+ pick:"PSG Win",
+ confidence:"Medium"
+},
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (char) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[char];
-    });
-  }
+{
+ date:"2026-12-08",
+ time:"23:00",
+ home:"Barcelona",
+ away:"Manchester City",
+ homeWin:40, draw:27, awayWin:33,
+ score:"2-2",
+ over15:89, over25:72, btts:70,
+ pick:"Both Teams to Score",
+ confidence:"Medium"
+},
 
-  function competitionName(match) {
-    return match.competition?.name ||
-           match.competition?.code ||
-           match.competitionName ||
-           "Football";
-  }
+{
+ date:"2026-12-08",
+ time:"23:00",
+ home:"Bayern Munich",
+ away:"Slavia Prague",
+ homeWin:72, draw:17, awayWin:11,
+ score:"3-1",
+ over15:89, over25:73, btts:48,
+ pick:"Bayern Munich Win",
+ confidence:"High"
+},
 
-  function marketRow(label, value) {
-    if (value === undefined || value === null || value === "") {
-      return "";
-    }
+{
+ date:"2026-12-08",
+ time:"23:00",
+ home:"Manchester United",
+ away:"RB Leipzig",
+ homeWin:39, draw:27, awayWin:34,
+ score:"2-1",
+ over15:84, over25:64, btts:64,
+ pick:"Manchester United Win",
+ confidence:"Medium"
+},
 
-    return `
-      <div class="market">
-        <span>${escapeHTML(label)}</span>
-        <strong>${escapeHTML(value)}</strong>
-      </div>
-    `;
-  }
+{
+ date:"2026-12-08",
+ time:"23:00",
+ home:"Napoli",
+ away:"Club Brugge",
+ homeWin:57, draw:24, awayWin:19,
+ score:"2-1",
+ over15:82, over25:61, btts:54,
+ pick:"Napoli Win",
+ confidence:"Medium"
+},
 
-  function percentage(value) {
-    if (value === undefined || value === null || value === "") {
-      return "N/A";
-    }
+{
+ date:"2026-12-09",
+ time:"20:45",
+ home:"Real Betis",
+ away:"Como",
+ homeWin:43, draw:29, awayWin:28,
+ score:"2-1",
+ over15:76, over25:52, btts:53,
+ pick:"Real Betis Win",
+ confidence:"Medium"
+},
 
-    const number = Number(value);
+{
+ date:"2026-12-09",
+ time:"20:45",
+ home:"Slovan Bratislava",
+ away:"Shakhtar Donetsk",
+ homeWin:24, draw:27, awayWin:49,
+ score:"1-2",
+ over15:80, over25:60, btts:56,
+ pick:"Shakhtar Donetsk Win",
+ confidence:"Medium"
+},
 
-    if (!Number.isFinite(number)) return escapeHTML(value);
+{
+ date:"2026-12-09",
+ time:"23:00",
+ home:"Arsenal",
+ away:"Real Madrid",
+ homeWin:42, draw:27, awayWin:31,
+ score:"2-1",
+ over15:84, over25:64, btts:61,
+ pick:"Arsenal Win",
+ confidence:"Medium"
+},
 
-    return (number <= 1 ? number * 100 : number).toFixed(1) + "%";
-  }
+{
+ date:"2026-12-09",
+ time:"23:00",
+ home:"Borussia Dortmund",
+ away:"Inter",
+ homeWin:32, draw:28, awayWin:40,
+ score:"1-2",
+ over15:80, over25:57, btts:56,
+ pick:"Inter Win",
+ confidence:"Medium"
+},
 
-  function predictionHTML(prediction) {
-    if (!prediction || prediction.available !== true) {
-      const reason = prediction?.reason ||
-        "Insufficient recent match data for statistical analysis.";
+{
+ date:"2026-12-09",
+ time:"23:00",
+ home:"LASK",
+ away:"Fenerbahce",
+ homeWin:25, draw:27, awayWin:48,
+ score:"1-2",
+ over15:80, over25:61, btts:57,
+ pick:"Fenerbahce Win",
+ confidence:"Medium"
+},
 
-      return `
-        <p class="unavailable">
-          Prediction unavailable: ${escapeHTML(reason)}
-        </p>
-      `;
-    }
+{
+ date:"2026-12-09",
+ time:"23:00",
+ home:"Liverpool",
+ away:"Porto",
+ homeWin:57, draw:24, awayWin:19,
+ score:"2-1",
+ over15:83, over25:62, btts:53,
+ pick:"Liverpool Win",
+ confidence:"Medium"
+},
 
-    return `
-      <div class="markets-title">MATCH PREDICTIONS</div>
+{
+ date:"2026-12-09",
+ time:"23:00",
+ home:"Lens",
+ away:"Bodo/Glimt",
+ homeWin:39, draw:27, awayWin:34,
+ score:"2-1",
+ over15:84, over25:65, btts:64,
+ pick:"Lens Win",
+ confidence:"Medium"
+},
 
-      ${marketRow("Home Win", percentage(prediction.homeWin))}
-      ${marketRow("Draw", percentage(prediction.draw))}
-      ${marketRow("Away Win", percentage(prediction.awayWin))}
-      ${marketRow("Correct Score", prediction.correctScore)}
-      ${marketRow("Over 1.5 Goals", percentage(prediction.over15))}
-      ${marketRow("Over 2.5 Goals", percentage(prediction.over25))}
-      ${marketRow("Both Teams to Score", percentage(prediction.btts))}
-      ${marketRow("Expected Goals", prediction.expectedGoals)}
-      ${marketRow("Confidence", prediction.confidence)}
-    `;
-  }
+{
+ date:"2026-12-09",
+ time:"23:00",
+ home:"PSV Eindhoven",
+ away:"Atletico Madrid",
+ homeWin:34, draw:28, awayWin:38,
+ score:"1-2",
+ over15:79, over25:56, btts:55,
+ pick:"Atletico Madrid Win",
+ confidence:"Medium"
+},
 
-  function createMatchCard(match) {
-    const homeTeam = match.homeTeam?.name ||
-                     match.homeTeam ||
-                     "Home team";
+{
+ date:"2026-12-09",
+ time:"23:00",
+ home:"Stuttgart",
+ away:"Lille",
+ homeWin:42, draw:28, awayWin:30,
+ score:"2-1",
+ over15:81, over25:59, btts:58,
+ pick:"Stuttgart Win",
+ confidence:"Medium"
+}
 
-    const awayTeam = match.awayTeam?.name ||
-                     match.awayTeam ||
-                     "Away team";
+];
 
-    return `
-      <article class="match-card">
-        <div class="league-label">
-          ${escapeHTML(competitionName(match))}
-        </div>
+function escapeHTML(value) {
+ return String(value).replace(/[&<>"']/g, function(c) {
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+ });
+}
 
-        <div class="teams">
-          ${escapeHTML(homeTeam)}
-          <br>VS<br>
-          ${escapeHTML(awayTeam)}
-        </div>
+function market(label,value) {
+ return `
+  <div class="market">
+   <span>${escapeHTML(label)}</span>
+   <strong>${escapeHTML(value)}%</strong>
+  </div>
+ `;
+}
 
-        <div class="kickoff">
-          Kick-off: ${escapeHTML(formatKickoff(match))}
-        </div>
+function createCard(match) {
 
-        ${predictionHTML(match.prediction)}
-      </article>
-    `;
-  }
+ return `
+  <article class="match-card">
 
-  function matchDate(match) {
-    const value = match.utcDate || match.date;
-    if (!value) return "";
-    return kampalaDate(value);
-  }
+   <div class="league-label">
+    UEFA CHAMPIONS LEAGUE
+   </div>
 
-  async function loadMatches() {
-    refreshButton.disabled = true;
-    statusElement.textContent = "Loading matches...";
-    matchesContainer.innerHTML =
-      '<div class="empty-message">Please wait while matches load...</div>';
+   <div class="teams">
+    ${escapeHTML(match.home)}
+    <br>VS<br>
+    ${escapeHTML(match.away)}
+   </div>
 
-    try {
-      const response = await fetch(API_URL, {
-        method: "GET",
-        cache: "no-store"
-      });
+   <div class="kickoff">
+    Kick-off: ${escapeHTML(match.time)} EAT
+   </div>
 
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-      }
+   <div class="markets-title">
+    MATCH PREDICTIONS
+   </div>
 
-      const data = await response.json();
+   ${market("Home Win",match.homeWin)}
+   ${market("Draw",match.draw)}
+   ${market("Away Win",match.awayWin)}
+   ${market("Over 1.5 Goals",match.over15)}
+   ${market("Over 2.5 Goals",match.over25)}
+   ${market("Both Teams to Score",match.btts)}
 
-      if (!Array.isArray(data.matches)) {
-        throw new Error("The API response does not contain a matches list.");
-      }
+   <div class="markets-title">
+    BOAZ MATCH ANALYSIS
+   </div>
 
-      const today = kampalaDate(new Date());
-      const tomorrowDate = new Date();
-      tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-      const tomorrow = kampalaDate(tomorrowDate);
+   <div class="market">
+    <span>Correct Score</span>
+    <strong>${escapeHTML(match.score)}</strong>
+   </div>
 
-      const upcomingMatches = data.matches.filter(function (match) {
-        const date = matchDate(match);
-        const status = match.status || "SCHEDULED";
+   <div class="pick">
+    Main Prediction: ${escapeHTML(match.pick)}
+   </div>
 
-        return (date === today || date === tomorrow) &&
-          ["SCHEDULED", "TIMED"].includes(status);
-      });
+   <div class="market">
+    <span>Confidence</span>
+    <strong>${escapeHTML(match.confidence)}</strong>
+   </div>
 
-      if (upcomingMatches.length === 0) {
-        statusElement.textContent = "Data service connected.";
-        matchesContainer.innerHTML = `
-          <div class="empty-message">
-            No upcoming matches were returned for today or tomorrow.
-            Please refresh later.
-          </div>
-        `;
-        return;
-      }
+  </article>
+ `;
+}
 
-      const todayMatches = upcomingMatches.filter(
-        match => matchDate(match) === today
-      );
+function displayMatches() {
 
-      const tomorrowMatches = upcomingMatches.filter(
-        match => matchDate(match) === tomorrow
-      );
+ const container =
+  document.getElementById("matchesContainer");
 
-      let html = "";
+ const dates = [
+  "2026-12-08",
+  "2026-12-09"
+ ];
 
-      if (todayMatches.length) {
-        html += `<h2 class="date-heading">TODAY - ${formatDate(today)}</h2>`;
-        html += todayMatches.map(createMatchCard).join("");
-      }
+ let html = "";
 
-      if (tomorrowMatches.length) {
-        html += `<h2 class="date-heading">TOMORROW - ${formatDate(tomorrow)}</h2>`;
-        html += tomorrowMatches.map(createMatchCard).join("");
-      }
+ dates.forEach(function(date) {
 
-      matchesContainer.innerHTML = html;
+  const dayMatches = matches.filter(
+   match => match.date === date
+  );
 
-      const predictionCount = upcomingMatches.filter(
-        match => match.prediction?.available === true
-      ).length;
+  const formattedDate = new Intl.DateTimeFormat(
+   "en-GB",
+   {
+    weekday:"long",
+    day:"numeric",
+    month:"long",
+    year:"numeric",
+    timeZone:"Africa/Kampala"
+   }
+  ).format(new Date(date + "T12:00:00+03:00"));
 
-      statusElement.textContent =
-        `${upcomingMatches.length} upcoming matches | ` +
-        `${predictionCount} with available predictions`;
+  html += `
+   <h2 class="date-heading">
+    ${escapeHTML(formattedDate)}
+    - ${dayMatches.length} MATCHES
+   </h2>
+  `;
 
-    } catch (error) {
-      console.error("BOAZ FOOTBALL API error:", error);
+  html += dayMatches.map(createCard).join("");
 
-      statusElement.textContent = "Unable to load matches.";
+ });
 
-      matchesContainer.innerHTML = `
-        <div class="empty-message">
-          <strong>Football data connection error.</strong>
-          <p>${escapeHTML(error.message)}</p>
-          Please try refreshing the page. If this continues,
-          the Cloudflare API or its response needs checking.
-        </div>
-      `;
-    } finally {
-      refreshButton.disabled = false;
-    }
-  }
+ container.innerHTML = html;
+}
 
-  refreshButton.addEventListener("click", loadMatches);
+displayMatches();
 
-  loadMatches();
-
-  setInterval(loadMatches, 5 * 60 * 1000);
 </script>
 
 </body>
