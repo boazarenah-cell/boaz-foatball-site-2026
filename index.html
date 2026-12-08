@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d18">
-  <meta name="description" content="BOAZ FOOTBALL - Football predictions and match analysis.">
+  <meta name="description" content="BOAZ FOOTBALL - Football fixtures, predictions and match analysis.">
 
   <title>BOAZ FOOTBALL | Football Predictions</title>
 
@@ -48,46 +48,125 @@
       padding: 0 15px;
     }
 
-    .welcome-card {
-      background: #142238;
-      border: 1px solid #087a35;
-      border-radius: 12px;
-      padding: 25px 18px;
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .welcome-card h2 {
-      color: #00ff41;
-      font-size: 25px;
-      margin: 0 0 14px;
-    }
-
-    .welcome-card p {
-      color: #fff;
-      font-size: 17px;
-      line-height: 1.6;
-      margin: 0;
-    }
-
+    .welcome-card,
     .prediction-card {
       background: #142238;
       border: 2px solid #087a35;
       border-radius: 12px;
       padding: 25px 18px;
       text-align: center;
+      margin-bottom: 22px;
     }
 
-    .prediction-card h2 {
+    .welcome-card h2,
+    .prediction-card h2,
+    .fixtures-section h2 {
       color: #00ff41;
       font-size: 25px;
-      margin: 0 0 12px;
+      margin: 0 0 14px;
     }
 
+    .welcome-card p,
     .prediction-card p {
-      color: #69ff8c;
+      color: #fff;
       font-size: 17px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* FIXTURE SECTION */
+
+    .fixtures-section {
+      background: #101a2b;
+      border: 2px solid #087a35;
+      border-radius: 12px;
+      padding: 20px 14px;
+      margin-bottom: 22px;
+    }
+
+    .fixtures-section h2 {
+      text-align: center;
+    }
+
+    .fixture-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .fixture-controls button {
+      background: #142238;
+      color: #69ff8c;
+      border: 1px solid #087a35;
+      border-radius: 7px;
+      padding: 11px 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .fixture-controls button.active,
+    .fixture-controls button:hover {
+      background: #00ff41;
+      color: #080d18;
+    }
+
+    #message {
+      color: #69ff8c;
+      text-align: center;
+      font-size: 15px;
+      margin: 15px 0;
       line-height: 1.5;
+    }
+
+    #match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .match {
+      background: #142238;
+      border: 1px solid #087a35;
+      border-radius: 10px;
+      padding: 16px 12px;
+    }
+
+    .match .competition {
+      color: #69ff8c;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .teams {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .teams span {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .match .score {
+      color: #00ff41;
+      font-size: 21px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .match .status {
+      color: #69ff8c;
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
     }
 
     .prediction-link {
@@ -163,8 +242,48 @@
       </p>
     </section>
 
+    <!-- FOOTBALL FIXTURES -->
+
+    <section class="fixtures-section">
+
+      <h2>FOOTBALL FIXTURES</h2>
+
+      <div class="fixture-controls">
+        <button class="active" onclick="showStatus('ALL', this)">
+          ALL MATCHES
+        </button>
+
+        <button onclick="showStatus('LIVE', this)">
+          LIVE
+        </button>
+
+        <button onclick="showStatus('SCHEDULED', this)">
+          UPCOMING
+        </button>
+
+        <button onclick="showStatus('FINISHED', this)">
+          FINISHED
+        </button>
+
+        <button onclick="loadMatches()">
+          REFRESH
+        </button>
+      </div>
+
+      <div id="message">
+        Loading football fixtures...
+      </div>
+
+      <div id="match-list"></div>
+
+    </section>
+
+    <!-- PREDICTIONS -->
+
     <section class="prediction-card">
+
       <h2>TODAY'S FOOTBALL PREDICTIONS</h2>
+
       <p>
         Explore upcoming football matches, league information,
         match statistics and available prediction markets.
@@ -173,6 +292,7 @@
       <a class="prediction-link" href="./prediction.html">
         VIEW ALL PREDICTIONS
       </a>
+
     </section>
 
   </main>
@@ -192,6 +312,7 @@
          rel="noopener">
         Contact Us on WhatsApp
       </a>
+
       <p class="whatsapp-link">+256 777 232502</p>
     </div>
 
@@ -202,10 +323,190 @@
   </footer>
 
   <script>
+    let allMatches = [];
+    let currentStatus = "ALL";
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char];
+      });
+    }
+
+    function getStatusGroup(status) {
+      if (["LIVE", "IN_PLAY", "PAUSED",
+           "EXTRA_TIME", "PENALTY_SHOOTOUT"].includes(status)) {
+        return "LIVE";
+      }
+
+      if (["SCHEDULED", "TIMED"].includes(status)) {
+        return "SCHEDULED";
+      }
+
+      if (status === "FINISHED") {
+        return "FINISHED";
+      }
+
+      return status || "UNKNOWN";
+    }
+
+    function formatMatchDate(date) {
+      if (!date) return "Date unavailable";
+
+      const parsed = new Date(date);
+
+      if (isNaN(parsed.getTime())) {
+        return "Date unavailable";
+      }
+
+      return new Intl.DateTimeFormat("en-UG", {
+        timeZone: "Africa/Kampala",
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(parsed) + " EAT";
+    }
+
+    async function loadMatches() {
+
+      const message = document.getElementById("message");
+      const matchList = document.getElementById("match-list");
+
+      message.textContent = "Loading football fixtures...";
+
+      try {
+
+        const response = await fetch("/api/matches", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("API request failed: " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.matches)) {
+          throw new Error(data.error || "Invalid fixtures response");
+        }
+
+        allMatches = data.matches;
+
+        displayMatches(allMatches);
+
+      } catch (error) {
+
+        console.error("Match loading error:", error);
+
+        message.textContent =
+          "Unable to load fixtures. Please refresh and try again.";
+
+        matchList.innerHTML = "";
+      }
+    }
+
+    function displayMatches(matches) {
+
+      const message = document.getElementById("message");
+      const matchList = document.getElementById("match-list");
+
+      const filteredMatches = currentStatus === "ALL"
+        ? matches
+        : matches.filter(match =>
+            getStatusGroup(match.status) === currentStatus
+          );
+
+      matchList.innerHTML = "";
+
+      if (filteredMatches.length === 0) {
+
+        message.textContent =
+          "No matches available in this category.";
+
+        return;
+      }
+
+      message.textContent =
+        filteredMatches.length + " matches found.";
+
+      filteredMatches.forEach(match => {
+
+        const home = match.homeTeam?.name || "Home team";
+        const away = match.awayTeam?.name || "Away team";
+
+        const competition =
+          match.competition?.name || "Football Match";
+
+        const status = getStatusGroup(match.status);
+
+        const fullTime = match.score?.fullTime || {};
+
+        let score = "VS";
+
+        if (
+          fullTime.home !== null &&
+          fullTime.home !== undefined &&
+          fullTime.away !== null &&
+          fullTime.away !== undefined
+        ) {
+          score = fullTime.home + " - " + fullTime.away;
+        }
+
+        const date = formatMatchDate(match.utcDate);
+
+        const card = document.createElement("div");
+
+        card.className = "match";
+
+        card.innerHTML = `
+          <div class="competition">
+            ${escapeHTML(competition)}
+          </div>
+
+          <div class="teams">
+            <span>${escapeHTML(home)}</span>
+
+            <strong class="score">
+              ${escapeHTML(score)}
+            </strong>
+
+            <span>${escapeHTML(away)}</span>
+          </div>
+
+          <div class="status">
+            ${escapeHTML(status)} | ${escapeHTML(date)}
+          </div>
+        `;
+
+        matchList.appendChild(card);
+
+      });
+    }
+
+    function showStatus(status, button) {
+
+      currentStatus = status;
+
+      document.querySelectorAll(".fixture-controls button")
+        .forEach(btn => btn.classList.remove("active"));
+
+      if (button) {
+        button.classList.add("active");
+      }
+
+      displayMatches(allMatches);
+    }
+
+    loadMatches();
+
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
+      window.addEventListener("load", function() {
         navigator.serviceWorker.register("./service-worker.js")
-          .catch(function (error) {
+          .catch(function(error) {
             console.log("Service worker registration failed:", error);
           });
       });
