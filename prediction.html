@@ -14,36 +14,49 @@
 <link rel="stylesheet" href="./style.css">
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   background:#080d18 !important;
   color:#fff !important;
   font-family:Arial,sans-serif;
   margin:0;
 }
+
 header {
   background:#101a2b;
   border-bottom:3px solid #00ff41;
   padding:22px 12px;
   text-align:center;
 }
+
 header h1 {
   color:#00ff41;
   font-size:30px;
   font-weight:900;
   margin:0 0 8px;
 }
-header p {font-size:16px;margin:0}
+
+header p {
+  font-size:16px;
+  margin:0;
+}
+
 .container {
   max-width:950px;
   margin:20px auto;
   padding:0 12px;
 }
+
 .intro {
   text-align:center;
   color:#69ff8c;
   font-size:16px;
   line-height:1.6;
 }
+
 .toolbar {
   background:#142238;
   border:1px solid #087a35;
@@ -52,11 +65,13 @@ header p {font-size:16px;margin:0}
   margin:18px 0;
   text-align:center;
 }
+
 .toolbar p {
   color:#69ff8c;
   font-weight:bold;
   line-height:1.5;
 }
+
 .refresh-button {
   background:#00ff41;
   color:#080d18;
@@ -68,6 +83,12 @@ header p {font-size:16px;margin:0}
   margin-top:8px;
   cursor:pointer;
 }
+
+.refresh-button:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
 .date-heading {
   color:#00ff41;
   font-size:22px;
@@ -75,6 +96,7 @@ header p {font-size:16px;margin:0}
   border-bottom:1px solid #087a35;
   padding-bottom:9px;
 }
+
 .match-card {
   background:#142238;
   border:1px solid #087a35;
@@ -82,6 +104,7 @@ header p {font-size:16px;margin:0}
   padding:17px;
   margin-bottom:16px;
 }
+
 .league-label {
   color:#00ff41;
   font-size:15px;
@@ -89,6 +112,7 @@ header p {font-size:16px;margin:0}
   text-transform:uppercase;
   margin-bottom:12px;
 }
+
 .teams {
   color:#fff;
   font-size:21px;
@@ -96,11 +120,13 @@ header p {font-size:16px;margin:0}
   line-height:1.5;
   margin-bottom:8px;
 }
+
 .kickoff {
   color:#69ff8c;
   font-size:15px;
   margin-bottom:14px;
 }
+
 .markets-title {
   color:#00ff41;
   font-size:17px;
@@ -109,6 +135,7 @@ header p {font-size:16px;margin:0}
   padding-top:13px;
   margin-top:10px;
 }
+
 .market {
   display:flex;
   justify-content:space-between;
@@ -118,10 +145,12 @@ header p {font-size:16px;margin:0}
   padding:9px 0;
   border-bottom:1px solid #263a50;
 }
+
 .market strong {
   color:#69ff8c;
   text-align:right;
 }
+
 .pick {
   color:#00ff41;
   font-size:17px;
@@ -131,6 +160,7 @@ header p {font-size:16px;margin:0}
   background:#0b1926;
   border-radius:7px;
 }
+
 .message {
   background:#142238;
   border:1px solid #087a35;
@@ -140,11 +170,14 @@ header p {font-size:16px;margin:0}
   text-align:center;
   margin:18px 0;
   line-height:1.6;
+  overflow-wrap:anywhere;
 }
+
 .error {
   color:#ff8585;
   border-color:#a52a2a;
 }
+
 .disclaimer {
   color:#bbb;
   font-size:13px;
@@ -152,6 +185,7 @@ header p {font-size:16px;margin:0}
   text-align:center;
   margin:25px 5px;
 }
+
 .back-link {
   display:block;
   text-align:center;
@@ -161,6 +195,7 @@ header p {font-size:16px;margin:0}
   text-decoration:none;
   margin:25px 0;
 }
+
 footer {
   background:#101a2b;
   border-top:2px solid #087a35;
@@ -168,18 +203,26 @@ footer {
   padding:22px 12px;
   margin-top:30px;
 }
+
 footer a {
   color:#69ff8c;
   font-weight:bold;
   text-decoration:none;
 }
+
 footer p {
   color:#69ff8c;
   font-size:16px;
 }
+
 @media(max-width:480px) {
-  .teams {font-size:19px}
-  .market {font-size:15px}
+  .teams {
+    font-size:19px;
+  }
+
+  .market {
+    font-size:15px;
+  }
 }
 </style>
 </head>
@@ -203,6 +246,7 @@ footer p {
   <p id="loadingStatus">Connecting to BOAZ FOOTBALL API...</p>
   <p id="matchCount">Loading upcoming matches...</p>
   <p id="predictionCount">Preparing statistical predictions...</p>
+
   <button class="refresh-button" id="refreshButton" type="button">
     REFRESH FIXTURES
   </button>
@@ -226,6 +270,7 @@ footer p {
 </main>
 
 <footer>
+
   <a href="./about.html">ABOUT US</a> |
   <a href="./privacy.html">PRIVACY POLICY</a> |
   <a href="./terms.html">TERMS &amp; CONDITIONS</a>
@@ -239,10 +284,17 @@ footer p {
 
   <p>+256 777 232502</p>
   <p>BOAZ FOOTBALL © 2026</p>
+
 </footer>
 
 <script>
-const API_URL = "/api/matches";
+"use strict";
+
+// DIRECT CLOUDFLARE WORKER CONNECTION
+
+const API_URL =
+  "https://boaz-foatball-site-2026.boazarenah.workers.dev/api/matches";
+
 const TIME_ZONE = "Africa/Kampala";
 
 const container = document.getElementById("matchesContainer");
@@ -319,9 +371,9 @@ function market(label, value) {
 
 function getMainPick(prediction, home, away) {
   const choices = [
-    {name:home + " Win", value:prediction.homeWin},
-    {name:"Draw", value:prediction.draw},
-    {name:away + " Win", value:prediction.awayWin}
+    {name:home + " Win", value:Number(prediction.homeWin) || 0},
+    {name:"Draw", value:Number(prediction.draw) || 0},
+    {name:away + " Win", value:Number(prediction.awayWin) || 0}
   ];
 
   choices.sort((a,b) => b.value - a.value);
@@ -331,6 +383,7 @@ function getMainPick(prediction, home, away) {
 
 function createCard(match) {
   const prediction = match.prediction || {};
+
   const home = match.homeTeam?.name || "Home Team";
   const away = match.awayTeam?.name || "Away Team";
 
@@ -443,9 +496,10 @@ function displayMatches(data) {
   matchCount.textContent =
     matches.length + " upcoming matches found";
 
+  const available = Number(data.predictionsAvailable) || 0;
+
   predictionCount.textContent =
-    data.predictionsAvailable +
-    " matches with available statistical predictions";
+    available + " matches with available statistical predictions";
 
   if (!matches.length) {
     container.innerHTML = `
@@ -460,6 +514,10 @@ function displayMatches(data) {
   const groups = {};
 
   matches.forEach(match => {
+    if (!match.utcDate || isNaN(Date.parse(match.utcDate))) {
+      return;
+    }
+
     const date = getLocalDate(match.utcDate);
 
     if (!groups[date]) groups[date] = [];
@@ -482,7 +540,8 @@ function displayMatches(data) {
     html += dayMatches.map(createCard).join("");
   });
 
-  container.innerHTML = html;
+  container.innerHTML = html ||
+    '<div class="message">No valid fixtures found.</div>';
 }
 
 async function loadMatches() {
@@ -499,20 +558,36 @@ async function loadMatches() {
   `;
 
   try {
-    const response = await fetch(API_URL, {
-      method:"GET",
-      cache:"no-store",
-      headers:{
-        "Accept":"application/json"
+    const response = await fetch(
+      API_URL + "?_=" + Date.now(),
+      {
+        method:"GET",
+        cache:"no-store",
+        headers:{
+          "Accept":"application/json"
+        }
       }
-    });
+    );
+
+    const contentType =
+      response.headers.get("content-type") || "";
+
+    if (!contentType.toLowerCase().includes("application/json")) {
+      throw new Error(
+        "Cloudflare returned a non-JSON response. Check the Worker deployment and API URL."
+      );
+    }
 
     const data = await response.json();
 
-    if (!response.ok || !data.success) {
+    if (!response.ok || data.success !== true) {
       throw new Error(
-        data.error || "Unable to retrieve football fixtures."
+        data.error || "Unable to retrieve football fixtures. HTTP " + response.status
       );
+    }
+
+    if (!Array.isArray(data.matches)) {
+      throw new Error("Invalid API response: matches list is missing.");
     }
 
     displayMatches(data);
@@ -521,6 +596,8 @@ async function loadMatches() {
       "Fixtures successfully loaded from BOAZ FOOTBALL API.";
 
   } catch (error) {
+    console.error("BOAZ FOOTBALL API ERROR:", error);
+
     loadingStatus.textContent = "Fixture loading failed.";
 
     matchCount.textContent = "Unable to load matches";
@@ -533,7 +610,7 @@ async function loadMatches() {
         <br><br>
         ${escapeHTML(error.message)}
         <br><br>
-        Please try refreshing the fixtures.
+        Please check your internet connection and refresh the fixtures.
       </div>
     `;
 
@@ -546,6 +623,7 @@ async function loadMatches() {
 refreshButton.addEventListener("click", loadMatches);
 
 loadMatches();
+
 </script>
 
 </body>
