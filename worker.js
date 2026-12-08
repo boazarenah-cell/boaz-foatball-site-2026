@@ -6,8 +6,24 @@ const CACHE = caches.default;
 const MAX_HISTORY_MATCHES = 5;
 const HISTORY_DAYS = 90;
 const MIN_HISTORY_MATCHES = 3;
-const CACHE_SECONDS = 21600;
+
+const HISTORY_CACHE_SECONDS = 21600; // 6 hours
+const FIXTURE_CACHE_SECONDS = 60;    // 1 minute
 const FIXTURE_DAYS = 7;
+
+const INCLUDED_STATUSES = [
+  "SCHEDULED",
+  "TIMED",
+  "IN_PLAY",
+  "PAUSED",
+  "SUSPENDED",
+  "POSTPONED"
+];
+
+const LIVE_STATUSES = [
+  "IN_PLAY",
+  "PAUSED"
+];
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -37,17 +53,33 @@ function localDate(date = new Date()) {
 
 function addDays(dateString, days) {
   const date = new Date(dateString + "T12:00:00Z");
+
   date.setUTCDate(date.getUTCDate() + days);
+
   return date.toISOString().slice(0, 10);
+}
+
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) {
+    return false;
+  }
+
+  const date = new Date(value + "T00:00:00Z");
+
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value;
 }
 
 function average(values) {
   if (!values.length) return 0;
-  return values.reduce((a, b) => a + b, 0) / values.length;
+
+  return values.reduce((a, b) => a + b, 0) /
+    values.length;
 }
 
 async function apiFetch(path, token) {
   const response = await fetch(API_BASE + path, {
+    method: "GET",
     headers: {
       "X-Auth-Token": token,
       "Accept": "application/json"
@@ -58,7 +90,9 @@ async function apiFetch(path, token) {
 
   if (!response.ok) {
     throw new Error(
-      "Football API error " + response.status + ": " +
+      "Football API error " +
+      response.status +
+      ": " +
       (data.message || response.statusText)
     );
   }
@@ -66,19 +100,96 @@ async function apiFetch(path, token) {
   return data;
 }
 
-// Retrieve completed matches for all teams in one API request.
+// Safe Cloudflare cache helpers.
 
-async function getHistory(token, dateFrom, dateTo) {
-  const cacheKey = new Request(
-    "https://boaz-football-cache.example/history-" +
-    dateFrom + "-" + dateTo
+async function readCache(key) {
+  try {
+    const cached = await CACHE.match(
+      new Request(key)
+    );
+
+    if (!cached) return null;
+
+    return await cached.json();
+
+  } catch (error) {
+    return null;
+  }
+}
+
+async function writeCache(key, data, seconds) {
+  try {
+    await CACHE.put(
+      new Request(key),
+      new Response(JSON.stringify(data), {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=" + seconds
+        }
+      })
+    );
+  } catch (error) {
+    // A cache failure must not prevent the API response.
+  }
+}
+
+// Retrieve fixtures, including live matches.
+
+async function getFixtures(token, dateFrom, dateTo) {
+  const cacheKey =
+    "https://boaz-football-cache.example/fixtures/" +
+    dateFrom + "/" + dateTo;
+
+  const cached = await readCache(cacheKey);
+
+  if (cached && Array.isArray(cached.matches)) {
+    return {
+      matches: cached.matches,
+      cached: true
+    };
+  }
+
+  const params = new URLSearchParams({
+    dateFrom,
+    dateTo
+  });
+
+  const data = await apiFetch(
+    "/matches?" + params.toString(),
+    token
   );
 
-  const cached = await CACHE.match(cacheKey);
+  const matches = (data.matches || [])
+    .filter(match =>
+      INCLUDED_STATUSES.includes(match.status) &&
+      match.homeTeam?.id &&
+      match.awayTeam?.id
+    );
 
-  if (cached) {
+  await writeCache(
+    cacheKey,
+    { matches },
+    FIXTURE_CACHE_SECONDS
+  );
+
+  return {
+    matches,
+    cached: false
+  };
+}
+
+// Retrieve completed matches for historical analysis.
+
+async function getHistory(token, dateFrom, dateTo) {
+  const cacheKey =
+    "https://boaz-football-cache.example/history/" +
+    dateFrom + "/" + dateTo;
+
+  const cached = await readCache(cacheKey);
+
+  if (cached && Array.isArray(cached.matches)) {
     return {
-      matches: await cached.json(),
+      matches: cached.matches,
       cached: true
     };
   }
@@ -103,13 +214,10 @@ async function getHistory(token, dateFrom, dateTo) {
       Number.isFinite(match.score?.fullTime?.away)
     );
 
-  await CACHE.put(
+  await writeCache(
     cacheKey,
-    new Response(JSON.stringify(matches), {
-      headers: {
-        "Cache-Control": "public, max-age=" + CACHE_SECONDS
-      }
-    })
+    { matches },
+    HISTORY_CACHE_SECONDS
   );
 
   return {
@@ -118,7 +226,7 @@ async function getHistory(token, dateFrom, dateTo) {
   };
 }
 
-// Build the five most recent results for each team.
+// Build each team's five most recent completed matches.
 
 function buildTeamHistory(matches) {
   const history = {};
@@ -127,8 +235,13 @@ function buildTeamHistory(matches) {
     const homeId = match.homeTeam.id;
     const awayId = match.awayTeam.id;
 
-    if (!history[homeId]) history[homeId] = [];
-    if (!history[awayId]) history[awayId] = [];
+    if (!history[homeId]) {
+      history[homeId] = [];
+    }
+
+    if (!history[awayId]) {
+      history[awayId] = [];
+    }
 
     history[homeId].push(match);
     history[awayId].push(match);
@@ -147,6 +260,8 @@ function buildTeamHistory(matches) {
 
   return history;
 }
+
+// Calculate overall, home and away statistics.
 
 function calculateTeamStats(matches, teamId) {
   const overall = {
@@ -186,6 +301,7 @@ function calculateTeamStats(matches, teamId) {
 
   return {
     played: overall.scored.length,
+
     scored: average(overall.scored),
     conceded: average(overall.conceded),
 
@@ -202,6 +318,8 @@ function calculateTeamStats(matches, teamId) {
     }
   };
 }
+
+// Poisson probability model.
 
 function poisson(lambda, goals) {
   let probability = Math.exp(-lambda);
@@ -220,7 +338,8 @@ function makePrediction(homeStats, awayStats) {
   ) {
     return {
       available: false,
-      reason: "Insufficient recent match data",
+      reason: "Insufficient recent completed match data",
+
       homeMatches: homeStats.played,
       awayMatches: awayStats.played
     };
@@ -259,6 +378,7 @@ function makePrediction(homeStats, awayStats) {
   let homeWin = 0;
   let draw = 0;
   let awayWin = 0;
+
   let over15 = 0;
   let over25 = 0;
   let btts = 0;
@@ -275,7 +395,12 @@ function makePrediction(homeStats, awayStats) {
         poisson(expectedHomeGoals, h) *
         poisson(expectedAwayGoals, a);
 
-      scores.push({ h, a, probability });
+      scores.push({
+        h,
+        a,
+        probability
+      });
+
       totalProbability += probability;
 
       if (probability > bestProbability) {
@@ -285,29 +410,52 @@ function makePrediction(homeStats, awayStats) {
     }
   }
 
+  if (totalProbability <= 0) {
+    return {
+      available: false,
+      reason: "Prediction calculation could not be completed",
+      homeMatches: homeStats.played,
+      awayMatches: awayStats.played
+    };
+  }
+
   for (const score of scores) {
-    const probability = score.probability / totalProbability;
+    const probability =
+      score.probability / totalProbability;
 
-    if (score.h > score.a) homeWin += probability;
-    else if (score.h === score.a) draw += probability;
-    else awayWin += probability;
+    if (score.h > score.a) {
+      homeWin += probability;
+    } else if (score.h === score.a) {
+      draw += probability;
+    } else {
+      awayWin += probability;
+    }
 
-    if (score.h + score.a >= 2) over15 += probability;
-    if (score.h + score.a >= 3) over25 += probability;
+    if (score.h + score.a >= 2) {
+      over15 += probability;
+    }
+
+    if (score.h + score.a >= 3) {
+      over25 += probability;
+    }
 
     if (score.h > 0 && score.a > 0) {
       btts += probability;
     }
   }
 
-  const percent = value => Math.round(value * 100);
+  const percent = value =>
+    Math.round(value * 100);
 
   return {
     available: true,
+
     homeWin: percent(homeWin),
     draw: percent(draw),
     awayWin: percent(awayWin),
+
     correctScore: bestScore,
+
     over15: percent(over15),
     over25: percent(over25),
     btts: percent(btts),
@@ -325,10 +473,40 @@ function makePrediction(homeStats, awayStats) {
 
     confidence: Math.min(
       80,
-      40 + Math.min(homeStats.played, awayStats.played) * 8
+      40 +
+      Math.min(homeStats.played, awayStats.played) * 8
     ),
 
-    analysis: "Based on recent completed matches and available venue-specific form."
+    analysis:
+      "Based on recent completed matches and available venue-specific form."
+  };
+}
+
+// Return live information separately from predictions.
+
+function getLiveInfo(match) {
+  const status = match.status || "UNKNOWN";
+
+  const homeScore = match.score?.fullTime?.home;
+  const awayScore = match.score?.fullTime?.away;
+
+  return {
+    isLive: LIVE_STATUSES.includes(status),
+
+    status,
+
+    // Only use a minute if the API supplies one.
+    minute: Number.isFinite(match.minute)
+      ? match.minute
+      : null,
+
+    homeScore: Number.isFinite(homeScore)
+      ? homeScore
+      : null,
+
+    awayScore: Number.isFinite(awayScore)
+      ? awayScore
+      : null
   };
 }
 
@@ -360,49 +538,53 @@ async function handleMatches(request, env) {
     const today = localDate();
     const url = new URL(request.url);
 
-    const requestedFrom = url.searchParams.get("dateFrom");
-    const requestedTo = url.searchParams.get("dateTo");
+    const requestedFrom =
+      url.searchParams.get("dateFrom");
 
-    const dateFrom = /^\d{4}-\d{2}-\d{2}$/.test(requestedFrom || "")
+    const requestedTo =
+      url.searchParams.get("dateTo");
+
+    const dateFrom = isValidDate(requestedFrom)
       ? requestedFrom
       : today;
 
-    const proposedTo = /^\d{4}-\d{2}-\d{2}$/.test(requestedTo || "")
+    const proposedTo = isValidDate(requestedTo)
       ? requestedTo
       : addDays(dateFrom, FIXTURE_DAYS);
 
-    const dateTo = proposedTo >= dateFrom &&
+    const dateTo =
+      proposedTo >= dateFrom &&
       proposedTo <= addDays(dateFrom, 14)
         ? proposedTo
         : addDays(dateFrom, FIXTURE_DAYS);
 
-    // Fetch all fixtures available to the API account.
-    // Do not impose a six-match or eighteen-match limit.
+    // Retrieve upcoming and live fixtures.
 
-    const fixtureParams = new URLSearchParams({
+    const fixtureResult = await getFixtures(
+      token,
       dateFrom,
       dateTo
-    });
-
-    const fixtureData = await apiFetch(
-      "/matches?" + fixtureParams.toString(),
-      token
     );
 
-    const matches = (fixtureData.matches || [])
-      .filter(match =>
-        ["SCHEDULED", "TIMED"].includes(match.status) &&
-        match.homeTeam?.id &&
-        match.awayTeam?.id
-      )
-      .sort((a, b) =>
-        new Date(a.utcDate) - new Date(b.utcDate)
-      );
+    const matches = fixtureResult.matches
+      .sort((a, b) => {
+        const aLive = LIVE_STATUSES.includes(a.status);
+        const bLive = LIVE_STATUSES.includes(b.status);
 
-    // Retrieve up to 90 days of completed results.
-    // One bulk request replaces separate requests per team.
+        if (aLive && !bLive) return -1;
+        if (!aLive && bLive) return 1;
 
-    const historyFrom = addDays(today, -HISTORY_DAYS);
+        return new Date(a.utcDate) -
+          new Date(b.utcDate);
+      });
+
+    // Retrieve completed historical matches.
+
+    const historyFrom = addDays(
+      today,
+      -HISTORY_DAYS
+    );
+
     const historyTo = addDays(today, -1);
 
     const historyResult = await getHistory(
@@ -414,6 +596,8 @@ async function handleMatches(request, env) {
     const history = buildTeamHistory(
       historyResult.matches
     );
+
+    // Add predictions and live information.
 
     const outputMatches = matches.map(match => {
       const homeId = match.homeTeam.id;
@@ -432,6 +616,8 @@ async function handleMatches(request, env) {
       return {
         ...match,
 
+        live: getLiveInfo(match),
+
         prediction: makePrediction(
           homeStats,
           awayStats
@@ -439,14 +625,34 @@ async function handleMatches(request, env) {
       };
     });
 
+    const liveCount = outputMatches.filter(
+      match => match.live.isLive
+    ).length;
+
+    const upcomingCount = outputMatches.filter(
+      match =>
+        ["SCHEDULED", "TIMED"].includes(match.status)
+    ).length;
+
+    const availablePredictions = outputMatches.filter(
+      match => match.prediction.available
+    ).length;
+
+    const apiRequests =
+      (fixtureResult.cached ? 0 : 1) +
+      (historyResult.cached ? 0 : 1);
+
     return json({
       success: true,
+
       date: today,
       dateFrom,
       dateTo,
       timezone: TIME_ZONE,
 
       count: outputMatches.length,
+      liveCount,
+      upcomingCount,
 
       historyStandard: MAX_HISTORY_MATCHES,
       historyDays: HISTORY_DAYS,
@@ -454,18 +660,18 @@ async function handleMatches(request, env) {
 
       historyMatches: historyResult.matches.length,
 
-      predictionsAvailable: outputMatches.filter(
-        match => match.prediction.available
-      ).length,
+      predictionsAvailable: availablePredictions,
 
-      apiRequests: historyResult.cached ? 1 : 2,
+      apiRequests,
+
+      fixtureCached: fixtureResult.cached,
       historyCached: historyResult.cached,
 
       competitions: [
         ...new Set(
-          outputMatches.map(
-            match => match.competition?.code
-          ).filter(Boolean)
+          outputMatches
+            .map(match => match.competition?.code)
+            .filter(Boolean)
         )
       ],
 
@@ -494,7 +700,9 @@ export default {
 
     return new Response(
       "BOAZ FOOTBALL is running.",
-      { headers: corsHeaders }
+      {
+        headers: corsHeaders
+      }
     );
   }
 };
