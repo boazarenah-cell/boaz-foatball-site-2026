@@ -30,7 +30,10 @@ const corsHeaders = {
   "Cache-Control": "no-store"
 };
 
-// JSON response
+// ------------------------------
+// GENERAL HELPERS
+// ------------------------------
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -41,7 +44,6 @@ function json(data, status = 200) {
   });
 }
 
-// Date helpers
 function localDate(date = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: TIME_ZONE,
@@ -68,6 +70,10 @@ function isValidDate(value) {
     date.toISOString().slice(0, 10) === value;
 }
 
+function clamp(value, minimum, maximum) {
+  return Math.max(minimum, Math.min(maximum, value));
+}
+
 function average(values) {
   if (!values.length) return 0;
 
@@ -75,7 +81,27 @@ function average(values) {
     values.length;
 }
 
-// Football API request
+// Weighted average: more recent matches count more.
+function weightedAverage(values) {
+  if (!values.length) return 0;
+
+  let total = 0;
+  let totalWeight = 0;
+
+  for (let i = 0; i < values.length; i++) {
+    const weight = Math.exp(-i * 0.18);
+
+    total += values[i] * weight;
+    totalWeight += weight;
+  }
+
+  return totalWeight > 0 ? total / totalWeight : 0;
+}
+
+// ------------------------------
+// FOOTBALL API
+// ------------------------------
+
 async function apiFetch(path, token) {
   const response = await fetch(API_BASE + path, {
     method: "GET",
@@ -99,7 +125,22 @@ async function apiFetch(path, token) {
   return data;
 }
 
-// Cache helpers
+// ------------------------------
+// CACHE
+// ------------------------------
+
+function makeCacheKey(origin, type, dateFrom, dateTo) {
+  const url = new URL(
+    "/__boaz_cache/" +
+    type + "/" +
+    dateFrom + "/" +
+    dateTo,
+    origin
+  );
+
+  return url.toString();
+}
+
 async function readCache(key) {
   try {
     const cached = await CACHE.match(new Request(key));
@@ -124,27 +165,39 @@ async function writeCache(key, data, seconds) {
       })
     );
   } catch {
-    // Continue if cache storage fails.
+    // Cache failures must not stop the API.
   }
 }
 
-// Fixtures
-async function getFixtures(token, dateFrom, dateTo) {
-  const cacheKey =
-    "https://boaz-football-cache.example/fixtures/" +
-    dateFrom + "/" + dateTo;
+// ------------------------------
+// FIXTURES
+// ------------------------------
+
+async function getFixtures(
+  token,
+  dateFrom,
+  dateTo,
+  origin
+) {
+  const cacheKey = makeCacheKey(
+    origin,
+    "fixtures",
+    dateFrom,
+    dateTo
+  );
 
   const cached = await readCache(cacheKey);
 
   if (cached && Array.isArray(cached.matches)) {
     return {
       matches: cached.matches,
-      cached: true
+      cached: true,
+      requests: 0
     };
   }
 
   const allMatches = new Map();
-
+  let requests = 0;
   let currentFrom = dateFrom;
 
   while (currentFrom <= dateTo) {
@@ -163,7 +216,9 @@ async function getFixtures(token, dateFrom, dateTo) {
       token
     );
 
-    for (const match of (data.matches || [])) {
+    requests++;
+
+    for (const match of data.matches || []) {
       if (
         INCLUDED_STATUSES.includes(match.status) &&
         match.homeTeam?.id &&
@@ -186,27 +241,40 @@ async function getFixtures(token, dateFrom, dateTo) {
 
   return {
     matches,
-    cached: false
+    cached: false,
+    requests
   };
 }
 
-// Historical matches: retrieve 90 days in safe batches
-async function getHistory(token, dateFrom, dateTo) {
-  const cacheKey =
-    "https://boaz-football-cache.example/history/" +
-    dateFrom + "/" + dateTo;
+// ------------------------------
+// HISTORICAL MATCHES
+// ------------------------------
+
+async function getHistory(
+  token,
+  dateFrom,
+  dateTo,
+  origin
+) {
+  const cacheKey = makeCacheKey(
+    origin,
+    "history",
+    dateFrom,
+    dateTo
+  );
 
   const cached = await readCache(cacheKey);
 
   if (cached && Array.isArray(cached.matches)) {
     return {
       matches: cached.matches,
-      cached: true
+      cached: true,
+      requests: 0
     };
   }
 
   const allMatches = new Map();
-
+  let requests = 0;
   let currentFrom = dateFrom;
 
   while (currentFrom <= dateTo) {
@@ -226,7 +294,9 @@ async function getHistory(token, dateFrom, dateTo) {
       token
     );
 
-    for (const match of (data.matches || [])) {
+    requests++;
+
+    for (const match of data.matches || []) {
       if (
         match.id &&
         match.status === "FINISHED" &&
@@ -252,17 +322,21 @@ async function getHistory(token, dateFrom, dateTo) {
 
   return {
     matches,
-    cached: false
+    cached: false,
+    requests
   };
 }
 
-// Build recent history for each team
+// ------------------------------
+// TEAM HISTORY
+// ------------------------------
+
 function buildTeamHistory(matches) {
   const history = {};
 
   for (const match of matches) {
-    const homeId = match.homeTeam.id;
-    const awayId = match.awayTeam.id;
+    const homeId = String(match.homeTeam.id);
+    const awayId = String(match.awayTeam.id);
 
     if (!history[homeId]) history[homeId] = [];
     if (!history[awayId]) history[awayId] = [];
@@ -285,64 +359,153 @@ function buildTeamHistory(matches) {
   return history;
 }
 
-// Team statistics
+// Prefer matches in the same competition.
+// Fall back to the team's recent matches if necessary.
+function getRelevantHistory(
+  history,
+  teamId,
+  competitionId
+) {
+  const allMatches = history[String(teamId)] || [];
+
+  const sameCompetition = allMatches.filter(
+    match =>
+      String(match.competition?.id) ===
+      String(competitionId)
+  );
+
+  if (sameCompetition.length >= MIN_HISTORY_MATCHES) {
+    return {
+      matches: sameCompetition,
+      source: "same competition"
+    };
+  }
+
+  return {
+    matches: allMatches,
+    source: "recent team matches"
+  };
+}
+
+// ------------------------------
+// LEAGUE AVERAGES
+// ------------------------------
+
+function calculateLeagueAverages(matches, competitionId) {
+  let selected = matches.filter(
+    match =>
+      String(match.competition?.id) ===
+      String(competitionId)
+  );
+
+  // Avoid unreliable league averages from very small samples.
+  if (selected.length < 20) {
+    selected = matches;
+  }
+
+  const homeGoals = [];
+  const awayGoals = [];
+
+  for (const match of selected) {
+    const home = match.score.fullTime.home;
+    const away = match.score.fullTime.away;
+
+    if (
+      Number.isFinite(home) &&
+      Number.isFinite(away)
+    ) {
+      homeGoals.push(home);
+      awayGoals.push(away);
+    }
+  }
+
+  return {
+    home: Math.max(0.7, average(homeGoals)),
+    away: Math.max(0.7, average(awayGoals)),
+    matches: homeGoals.length
+  };
+}
+
+// ------------------------------
+// TEAM STATISTICS
+// ------------------------------
+
 function calculateTeamStats(matches, teamId) {
-  const overall = {
-    scored: [],
-    conceded: []
-  };
+  const overallScored = [];
+  const overallConceded = [];
 
-  const home = {
-    scored: [],
-    conceded: []
-  };
+  const homeScored = [];
+  const homeConceded = [];
 
-  const away = {
-    scored: [],
-    conceded: []
-  };
+  const awayScored = [];
+  const awayConceded = [];
 
   for (const match of matches) {
     const homeGoals = match.score.fullTime.home;
     const awayGoals = match.score.fullTime.away;
 
-    if (match.homeTeam.id === teamId) {
-      overall.scored.push(homeGoals);
-      overall.conceded.push(awayGoals);
+    if (
+      !Number.isFinite(homeGoals) ||
+      !Number.isFinite(awayGoals)
+    ) {
+      continue;
+    }
 
-      home.scored.push(homeGoals);
-      home.conceded.push(awayGoals);
+    if (String(match.homeTeam.id) === String(teamId)) {
+      overallScored.push(homeGoals);
+      overallConceded.push(awayGoals);
 
-    } else if (match.awayTeam.id === teamId) {
-      overall.scored.push(awayGoals);
-      overall.conceded.push(homeGoals);
+      homeScored.push(homeGoals);
+      homeConceded.push(awayGoals);
 
-      away.scored.push(awayGoals);
-      away.conceded.push(homeGoals);
+    } else if (
+      String(match.awayTeam.id) === String(teamId)
+    ) {
+      overallScored.push(awayGoals);
+      overallConceded.push(homeGoals);
+
+      awayScored.push(awayGoals);
+      awayConceded.push(homeGoals);
     }
   }
 
   return {
-    played: overall.scored.length,
+    played: overallScored.length,
 
-    scored: average(overall.scored),
-    conceded: average(overall.conceded),
+    scored: weightedAverage(overallScored),
+    conceded: weightedAverage(overallConceded),
 
     home: {
-      played: home.scored.length,
-      scored: average(home.scored),
-      conceded: average(home.conceded)
+      played: homeScored.length,
+      scored: weightedAverage(homeScored),
+      conceded: weightedAverage(homeConceded)
     },
 
     away: {
-      played: away.scored.length,
-      scored: average(away.scored),
-      conceded: average(away.conceded)
+      played: awayScored.length,
+      scored: weightedAverage(awayScored),
+      conceded: weightedAverage(awayConceded)
     }
   };
 }
 
-// Poisson probability
+// Blend venue performance with overall performance.
+// This prevents two unusual matches from dominating the model.
+function venueAverage(venueValue, overallValue, played) {
+  if (!played) return overallValue;
+
+  const venueWeight = played / (played + 3);
+
+  return (
+    venueValue * venueWeight +
+    overallValue * (1 - venueWeight)
+  );
+}
+
+// ------------------------------
+// POISSON MODEL
+// ------------------------------
+
 function poisson(lambda, goals) {
   let probability = Math.exp(-lambda);
 
@@ -353,8 +516,13 @@ function poisson(lambda, goals) {
   return probability;
 }
 
-// Prediction model
-function makePrediction(homeStats, awayStats) {
+function makePrediction(
+  homeStats,
+  awayStats,
+  league,
+  homeHistorySource,
+  awayHistorySource
+) {
   if (
     homeStats.played < MIN_HISTORY_MATCHES ||
     awayStats.played < MIN_HISTORY_MATCHES
@@ -367,34 +535,71 @@ function makePrediction(homeStats, awayStats) {
     };
   }
 
-  const homeAttack =
-    homeStats.home.played >= 2
-      ? homeStats.home.scored
-      : homeStats.scored;
-
-  const homeDefence =
-    homeStats.home.played >= 2
-      ? homeStats.home.conceded
-      : homeStats.conceded;
-
-  const awayAttack =
-    awayStats.away.played >= 2
-      ? awayStats.away.scored
-      : awayStats.scored;
-
-  const awayDefence =
-    awayStats.away.played >= 2
-      ? awayStats.away.conceded
-      : awayStats.conceded;
-
-  const expectedHomeGoals = Math.max(
-    0.15,
-    ((homeAttack + awayDefence) / 2) * 1.10
+  // Venue-adjusted team performance.
+  const homeAttack = venueAverage(
+    homeStats.home.scored,
+    homeStats.scored,
+    homeStats.home.played
   );
 
-  const expectedAwayGoals = Math.max(
+  const homeDefence = venueAverage(
+    homeStats.home.conceded,
+    homeStats.conceded,
+    homeStats.home.played
+  );
+
+  const awayAttack = venueAverage(
+    awayStats.away.scored,
+    awayStats.scored,
+    awayStats.away.played
+  );
+
+  const awayDefence = venueAverage(
+    awayStats.away.conceded,
+    awayStats.conceded,
+    awayStats.away.played
+  );
+
+  // Relative attacking and defensive strength.
+  const homeAttackStrength = clamp(
+    homeAttack / league.home,
+    0.55,
+    1.65
+  );
+
+  const homeDefenceStrength = clamp(
+    homeDefence / league.away,
+    0.55,
+    1.65
+  );
+
+  const awayAttackStrength = clamp(
+    awayAttack / league.away,
+    0.55,
+    1.65
+  );
+
+  const awayDefenceStrength = clamp(
+    awayDefence / league.home,
+    0.55,
+    1.65
+  );
+
+  // Expected goals.
+  const expectedHomeGoals = clamp(
+    league.home *
+    homeAttackStrength *
+    awayDefenceStrength,
     0.15,
-    ((awayAttack + homeDefence) / 2) * 0.90
+    3.8
+  );
+
+  const expectedAwayGoals = clamp(
+    league.away *
+    awayAttackStrength *
+    homeDefenceStrength,
+    0.15,
+    3.8
   );
 
   let homeWin = 0;
@@ -410,8 +615,9 @@ function makePrediction(homeStats, awayStats) {
 
   const scores = [];
 
-  for (let h = 0; h <= 7; h++) {
-    for (let a = 0; a <= 7; a++) {
+  // Calculate score probabilities from 0-10 goals.
+  for (let h = 0; h <= 10; h++) {
+    for (let a = 0; a <= 10; a++) {
       const probability =
         poisson(expectedHomeGoals, h) *
         poisson(expectedAwayGoals, a);
@@ -467,12 +673,54 @@ function makePrediction(homeStats, awayStats) {
 
   const percent = value => Math.round(value * 100);
 
+  // Ensure rounded 1X2 probabilities add up to 100.
+  const outcomes = [
+    percent(homeWin),
+    percent(draw),
+    percent(awayWin)
+  ];
+
+  const difference = 100 -
+    outcomes.reduce((sum, value) => sum + value, 0);
+
+  const largestIndex = outcomes.indexOf(
+    Math.max(...outcomes)
+  );
+
+  outcomes[largestIndex] += difference;
+
+  // Data-support score, NOT a probability of winning.
+  const minimumMatches = Math.min(
+    homeStats.played,
+    awayStats.played
+  );
+
+  const venueCoverage =
+    Math.min(4, homeStats.home.played) +
+    Math.min(4, awayStats.away.played);
+
+  const competitionSupport = Math.min(
+    8,
+    Math.floor(league.matches / 20)
+  );
+
+  const confidence = Math.round(
+    clamp(
+      35 +
+      minimumMatches * 5 +
+      venueCoverage +
+      competitionSupport,
+      45,
+      78
+    )
+  );
+
   return {
     available: true,
 
-    homeWin: percent(homeWin),
-    draw: percent(draw),
-    awayWin: percent(awayWin),
+    homeWin: outcomes[0],
+    draw: outcomes[1],
+    awayWin: outcomes[2],
 
     correctScore: bestScore,
 
@@ -491,20 +739,24 @@ function makePrediction(homeStats, awayStats) {
     homeMatches: homeStats.played,
     awayMatches: awayStats.played,
 
-    confidence: Math.min(
-      80,
-      40 + Math.min(
-        homeStats.played,
-        awayStats.played
-      ) * 8
-    ),
+    confidence,
+
+    confidenceType: "data_support_score",
+
+    homeHistorySource,
+    awayHistorySource,
+
+    leagueHistoryMatches: league.matches,
 
     analysis:
-      "Based on recent completed matches and available venue-specific form."
+      "Based on weighted recent form, venue performance and competition scoring averages. The data-support score is not a verified probability of winning."
   };
 }
 
-// Live match information
+// ------------------------------
+// LIVE MATCH INFORMATION
+// ------------------------------
+
 function getLiveInfo(match) {
   const status = match.status || "UNKNOWN";
 
@@ -535,7 +787,10 @@ function getLiveInfo(match) {
   };
 }
 
-// Main API handler
+// ------------------------------
+// MAIN API HANDLER
+// ------------------------------
+
 async function handleMatches(request, env) {
   if (request.method === "OPTIONS") {
     return new Response(null, {
@@ -578,7 +833,6 @@ async function handleMatches(request, env) {
       ? requestedTo
       : addDays(dateFrom, FIXTURE_DAYS);
 
-    // Never allow a fixture period longer than 10 days.
     const maximumDateTo = addDays(
       dateFrom,
       MAX_API_PERIOD_DAYS - 1
@@ -590,10 +844,14 @@ async function handleMatches(request, env) {
         ? proposedTo
         : addDays(dateFrom, FIXTURE_DAYS);
 
+    const origin = url.origin;
+
+    // Load fixtures.
     const fixtureResult = await getFixtures(
       token,
       dateFrom,
-      dateTo
+      dateTo,
+      origin
     );
 
     const matches = fixtureResult.matches.sort((a, b) => {
@@ -606,19 +864,15 @@ async function handleMatches(request, env) {
       return new Date(a.utcDate) - new Date(b.utcDate);
     });
 
-    // Retrieve 90 days of completed history.
-    // getHistory divides the request into safe 10-day batches.
-    const historyFrom = addDays(
-      today,
-      -HISTORY_DAYS
-    );
-
+    // Load completed matches from the previous 90 days.
+    const historyFrom = addDays(today, -HISTORY_DAYS);
     const historyTo = addDays(today, -1);
 
     const historyResult = await getHistory(
       token,
       historyFrom,
-      historyTo
+      historyTo,
+      origin
     );
 
     const history = buildTeamHistory(
@@ -629,14 +883,33 @@ async function handleMatches(request, env) {
       const homeId = match.homeTeam.id;
       const awayId = match.awayTeam.id;
 
+      const competitionId = match.competition?.id;
+
+      const homeRelevant = getRelevantHistory(
+        history,
+        homeId,
+        competitionId
+      );
+
+      const awayRelevant = getRelevantHistory(
+        history,
+        awayId,
+        competitionId
+      );
+
       const homeStats = calculateTeamStats(
-        history[homeId] || [],
+        homeRelevant.matches,
         homeId
       );
 
       const awayStats = calculateTeamStats(
-        history[awayId] || [],
+        awayRelevant.matches,
         awayId
+      );
+
+      const league = calculateLeagueAverages(
+        historyResult.matches,
+        competitionId
       );
 
       return {
@@ -646,7 +919,10 @@ async function handleMatches(request, env) {
 
         prediction: makePrediction(
           homeStats,
-          awayStats
+          awayStats,
+          league,
+          homeRelevant.source,
+          awayRelevant.source
         )
       };
     });
@@ -665,10 +941,8 @@ async function handleMatches(request, env) {
     ).length;
 
     const apiRequests =
-      (fixtureResult.cached ? 0 : 1) +
-      (historyResult.cached ? 0 : Math.ceil(
-        HISTORY_DAYS / MAX_API_PERIOD_DAYS
-      ));
+      fixtureResult.requests +
+      historyResult.requests;
 
     return json({
       success: true,
@@ -696,6 +970,12 @@ async function handleMatches(request, env) {
       fixtureCached: fixtureResult.cached,
       historyCached: historyResult.cached,
 
+      model: {
+        name: "BOAZ Weighted Poisson Model",
+        version: "2.0",
+        confidenceMeaning: "Indicative data-support score, not a verified probability of winning"
+      },
+
       competitions: [
         ...new Set(
           outputMatches
@@ -715,7 +995,10 @@ async function handleMatches(request, env) {
   }
 }
 
-// Cloudflare Worker entry point
+// ------------------------------
+// CLOUDFLARE WORKER ENTRY POINT
+// ------------------------------
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
