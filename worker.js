@@ -81,7 +81,6 @@ function average(values) {
     values.length;
 }
 
-// Weighted average: more recent matches count more.
 function weightedAverage(values) {
   if (!values.length) return 0;
 
@@ -359,8 +358,6 @@ function buildTeamHistory(matches) {
   return history;
 }
 
-// Prefer matches in the same competition.
-// Fall back to the team's recent matches if necessary.
 function getRelevantHistory(
   history,
   teamId,
@@ -398,7 +395,6 @@ function calculateLeagueAverages(matches, competitionId) {
       String(competitionId)
   );
 
-  // Avoid unreliable league averages from very small samples.
   if (selected.length < 20) {
     selected = matches;
   }
@@ -489,8 +485,6 @@ function calculateTeamStats(matches, teamId) {
   };
 }
 
-// Blend venue performance with overall performance.
-// This prevents two unusual matches from dominating the model.
 function venueAverage(venueValue, overallValue, played) {
   if (!played) return overallValue;
 
@@ -535,7 +529,6 @@ function makePrediction(
     };
   }
 
-  // Venue-adjusted team performance.
   const homeAttack = venueAverage(
     homeStats.home.scored,
     homeStats.scored,
@@ -560,7 +553,6 @@ function makePrediction(
     awayStats.away.played
   );
 
-  // Relative attacking and defensive strength.
   const homeAttackStrength = clamp(
     homeAttack / league.home,
     0.55,
@@ -585,7 +577,6 @@ function makePrediction(
     1.65
   );
 
-  // Expected goals.
   const expectedHomeGoals = clamp(
     league.home *
     homeAttackStrength *
@@ -615,7 +606,6 @@ function makePrediction(
 
   const scores = [];
 
-  // Calculate score probabilities from 0-10 goals.
   for (let h = 0; h <= 10; h++) {
     for (let a = 0; a <= 10; a++) {
       const probability =
@@ -673,7 +663,6 @@ function makePrediction(
 
   const percent = value => Math.round(value * 100);
 
-  // Ensure rounded 1X2 probabilities add up to 100.
   const outcomes = [
     percent(homeWin),
     percent(draw),
@@ -689,7 +678,6 @@ function makePrediction(
 
   outcomes[largestIndex] += difference;
 
-  // Data-support score, NOT a probability of winning.
   const minimumMatches = Math.min(
     homeStats.played,
     awayStats.played
@@ -754,6 +742,73 @@ function makePrediction(
 }
 
 // ------------------------------
+// LIVE MATCH MINUTE
+// ------------------------------
+
+// Use the API minute when available.
+// Otherwise estimate from kickoff time.
+// The estimate assumes a typical 15-minute half-time break.
+
+function estimateLiveMinute(match) {
+  if (Number.isFinite(match.minute)) {
+    return {
+      minute: match.minute,
+      estimated: false
+    };
+  }
+
+  if (!match.utcDate) {
+    return {
+      minute: null,
+      estimated: false
+    };
+  }
+
+  const kickoff = new Date(match.utcDate).getTime();
+
+  if (!Number.isFinite(kickoff)) {
+    return {
+      minute: null,
+      estimated: false
+    };
+  }
+
+  const elapsed = Math.floor(
+    (Date.now() - kickoff) / 60000
+  );
+
+  if (elapsed < 0) {
+    return {
+      minute: null,
+      estimated: false
+    };
+  }
+
+  // First half.
+  if (elapsed < 45) {
+    return {
+      minute: Math.max(1, elapsed),
+      estimated: true
+    };
+  }
+
+  // Half-time interval.
+  if (elapsed < 60) {
+    return {
+      minute: 45,
+      estimated: true
+    };
+  }
+
+  // Second half, allowing approximately 15 minutes
+  // for the half-time break.
+  return {
+    minute: Math.min(90, elapsed - 15),
+    estimated: true
+  };
+}
+
+// ------------------------------
 // LIVE MATCH INFORMATION
 // ------------------------------
 
@@ -768,14 +823,38 @@ function getLiveInfo(match) {
     match.score?.fullTime?.away ??
     match.score?.regularTime?.away;
 
-  return {
-    isLive: LIVE_STATUSES.includes(status),
+  const isLive = LIVE_STATUSES.includes(status);
 
+  let minute = null;
+  let minuteEstimated = false;
+
+  if (status === "IN_PLAY") {
+    const result = estimateLiveMinute(match);
+
+    minute = result.minute;
+    minuteEstimated = result.estimated;
+  }
+
+  // Half-time is not an elapsed-minute estimate.
+  if (status === "PAUSED") {
+    minute = null;
+  }
+
+  return {
+    isLive,
     status,
 
-    minute: Number.isFinite(match.minute)
-      ? match.minute
-      : null,
+    minute,
+    minuteEstimated,
+
+    minuteLabel:
+      status === "PAUSED"
+        ? "HT"
+        : status === "IN_PLAY" && minute !== null
+          ? minute + "'"
+          : status === "IN_PLAY"
+            ? "LIVE"
+            : status,
 
     homeScore: Number.isFinite(homeScore)
       ? homeScore
@@ -846,7 +925,6 @@ async function handleMatches(request, env) {
 
     const origin = url.origin;
 
-    // Load fixtures.
     const fixtureResult = await getFixtures(
       token,
       dateFrom,
@@ -864,7 +942,6 @@ async function handleMatches(request, env) {
       return new Date(a.utcDate) - new Date(b.utcDate);
     });
 
-    // Load completed matches from the previous 90 days.
     const historyFrom = addDays(today, -HISTORY_DAYS);
     const historyTo = addDays(today, -1);
 
@@ -912,10 +989,16 @@ async function handleMatches(request, env) {
         competitionId
       );
 
+      const liveInfo = getLiveInfo(match);
+
       return {
         ...match,
 
-        live: getLiveInfo(match),
+        // Expose minute fields for the website.
+        minute: liveInfo.minute,
+        minuteEstimated: liveInfo.minuteEstimated,
+
+        live: liveInfo,
 
         prediction: makePrediction(
           homeStats,
@@ -1019,4 +1102,3 @@ export default {
     );
   }
 };
- 
