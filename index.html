@@ -1,4 +1,4 @@
- 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,36 +74,6 @@
       margin: 0;
     }
 
-    /* UGANDA LIVE CLOCK */
-
-    .live-clock {
-      background: #142238;
-      border: 2px solid #087a35;
-      border-radius: 12px;
-      padding: 18px;
-      margin: 22px 0;
-      text-align: center;
-    }
-
-    .live-clock h2 {
-      color: #69ff8c;
-      font-size: 16px;
-      margin: 0 0 10px;
-    }
-
-    #uganda-time {
-      color: #00ff41;
-      font-size: 32px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    #uganda-date {
-      color: #fff;
-      font-size: 14px;
-      margin-top: 8px;
-    }
-
     /* FIXTURE SECTION */
 
     .fixtures-section {
@@ -163,6 +133,10 @@
       padding: 16px 12px;
     }
 
+    .match.live-match {
+      border: 2px solid #00ff41;
+    }
+
     .match .competition {
       color: #69ff8c;
       font-size: 14px;
@@ -197,6 +171,20 @@
       font-size: 13px;
       margin-top: 12px;
       text-align: center;
+    }
+
+    .match-minute {
+      display: block;
+      color: #00ff41;
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .live-indicator {
+      color: #ff4545;
+      font-weight: 900;
     }
 
     .prediction-link {
@@ -272,14 +260,6 @@
       </p>
     </section>
 
-    <!-- UGANDA LIVE CLOCK -->
-
-    <section class="live-clock">
-      <h2>UGANDA LIVE TIME</h2>
-      <div id="uganda-time">00:00:00</div>
-      <div id="uganda-date">Loading date...</div>
-    </section>
-
     <!-- FOOTBALL FIXTURES -->
 
     <section class="fixtures-section">
@@ -287,6 +267,7 @@
       <h2>FOOTBALL FIXTURES</h2>
 
       <div class="fixture-controls">
+
         <button class="active" onclick="showStatus('ALL', this)">
           ALL MATCHES
         </button>
@@ -306,6 +287,7 @@
         <button onclick="loadMatches()">
           REFRESH
         </button>
+
       </div>
 
       <div id="message">
@@ -361,38 +343,17 @@
   </footer>
 
   <script>
+
     let allMatches = [];
     let currentStatus = "ALL";
+    let isLoading = false;
 
-    /* UGANDA LIVE CLOCK */
-
-    function updateUgandaClock() {
-      const now = new Date();
-
-      document.getElementById("uganda-time").textContent =
-        new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Africa/Kampala",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false
-        }).format(now);
-
-      document.getElementById("uganda-date").textContent =
-        new Intl.DateTimeFormat("en-UG", {
-          timeZone: "Africa/Kampala",
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        }).format(now);
-    }
-
-    updateUgandaClock();
-    setInterval(updateUgandaClock, 1000);
+    /* HTML PROTECTION */
 
     function escapeHTML(value) {
+
       return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
         return {
           "&": "&amp;",
           "<": "&lt;",
@@ -400,12 +361,22 @@
           '"': "&quot;",
           "'": "&#39;"
         }[char];
+
       });
     }
 
+    /* MATCH STATUS */
+
     function getStatusGroup(status) {
-      if (["LIVE", "IN_PLAY", "PAUSED",
-           "EXTRA_TIME", "PENALTY_SHOOTOUT"].includes(status)) {
+
+      if ([
+        "LIVE",
+        "IN_PLAY",
+        "PAUSED",
+        "EXTRA_TIME",
+        "PENALTY_SHOOTOUT",
+        "HALFTIME"
+      ].includes(status)) {
         return "LIVE";
       }
 
@@ -420,7 +391,47 @@
       return status || "UNKNOWN";
     }
 
+    /* FOOTBALL MATCH MINUTE */
+
+    function getLiveMatchTime(match) {
+
+      const status = match.status;
+
+      if (status === "FINISHED") return "FT";
+
+      if (status === "PAUSED" || status === "HALFTIME") {
+        return "HT";
+      }
+
+      if (status === "SUSPENDED") return "SUSPENDED";
+
+      if (status === "POSTPONED") return "POSTPONED";
+
+      if (status === "CANCELLED") return "CANCELLED";
+
+      const minute = Number(match.minute);
+      const injuryTime = Number(match.injuryTime);
+
+      if (
+        match.minute === null ||
+        match.minute === undefined ||
+        !Number.isFinite(minute) ||
+        minute < 0
+      ) {
+        return "LIVE";
+      }
+
+      if (Number.isFinite(injuryTime) && injuryTime > 0) {
+        return minute + "+" + injuryTime + "'";
+      }
+
+      return minute + "'";
+    }
+
+    /* MATCH DATE */
+
     function formatMatchDate(date) {
+
       if (!date) return "Date unavailable";
 
       const parsed = new Date(date);
@@ -436,12 +447,20 @@
       }).format(parsed) + " EAT";
     }
 
+    /* LOAD FIXTURES */
+
     async function loadMatches() {
+
+      if (isLoading) return;
+
+      isLoading = true;
 
       const message = document.getElementById("message");
       const matchList = document.getElementById("match-list");
 
-      message.textContent = "Loading football fixtures...";
+      if (allMatches.length === 0) {
+        message.textContent = "Loading football fixtures...";
+      }
 
       try {
 
@@ -467,12 +486,28 @@
 
         console.error("Match loading error:", error);
 
-        message.textContent =
-          "Unable to load fixtures. Please refresh and try again.";
+        if (allMatches.length === 0) {
 
-        matchList.innerHTML = "";
+          message.textContent =
+            "Unable to load fixtures. Please refresh and try again.";
+
+          matchList.innerHTML = "";
+
+        } else {
+
+          message.textContent =
+            "Connection problem. Showing previously loaded fixtures.";
+
+        }
+
+      } finally {
+
+        isLoading = false;
+
       }
     }
+
+    /* DISPLAY FIXTURES */
 
     function displayMatches(matches) {
 
@@ -509,30 +544,41 @@
         const status = getStatusGroup(match.status);
 
         const fullTime = match.score?.fullTime || {};
+        const currentScore = match.score?.regularTime || fullTime;
 
         let score = "VS";
 
         if (
-          fullTime.home !== null &&
-          fullTime.home !== undefined &&
-          fullTime.away !== null &&
-          fullTime.away !== undefined
+          currentScore.home !== null &&
+          currentScore.home !== undefined &&
+          currentScore.away !== null &&
+          currentScore.away !== undefined
         ) {
-          score = fullTime.home + " - " + fullTime.away;
+          score = currentScore.home + " - " + currentScore.away;
         }
 
         const date = formatMatchDate(match.utcDate);
 
+        const isLive = status === "LIVE";
+
+        const liveTime = isLive
+          ? getLiveMatchTime(match)
+          : "";
+
         const card = document.createElement("div");
 
-        card.className = "match";
+        card.className = isLive
+          ? "match live-match"
+          : "match";
 
         card.innerHTML = `
+
           <div class="competition">
             ${escapeHTML(competition)}
           </div>
 
           <div class="teams">
+
             <span>${escapeHTML(home)}</span>
 
             <strong class="score">
@@ -540,17 +586,33 @@
             </strong>
 
             <span>${escapeHTML(away)}</span>
+
           </div>
 
+          ${isLive ? `
+            <div class="match-minute">
+              <span class="live-indicator">● LIVE</span>
+              <br>
+              ${escapeHTML(liveTime)}
+            </div>
+          ` : ""}
+
           <div class="status">
-            ${escapeHTML(status)} | ${escapeHTML(date)}
+
+            ${isLive ? "LIVE MATCH" : escapeHTML(status)}
+
+            | ${escapeHTML(date)}
+
           </div>
+
         `;
 
         matchList.appendChild(card);
 
       });
     }
+
+    /* FILTER MATCHES */
 
     function showStatus(status, button) {
 
@@ -566,16 +628,31 @@
       displayMatches(allMatches);
     }
 
+    /* INITIAL LOAD */
+
     loadMatches();
 
+    /* AUTOMATIC REFRESH EVERY 30 SECONDS */
+
+    setInterval(function() {
+      loadMatches();
+    }, 30000);
+
+    /* SERVICE WORKER */
+
     if ("serviceWorker" in navigator) {
+
       window.addEventListener("load", function() {
+
         navigator.serviceWorker.register("./service-worker.js")
           .catch(function(error) {
             console.log("Service worker registration failed:", error);
           });
+
       });
+
     }
+
   </script>
 
 </body>
