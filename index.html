@@ -74,6 +74,36 @@
       margin: 0;
     }
 
+    /* UGANDA LIVE CLOCK */
+
+    .live-clock {
+      background: #142238;
+      border: 2px solid #087a35;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 22px 0;
+      text-align: center;
+    }
+
+    .live-clock h2 {
+      color: #69ff8c;
+      font-size: 16px;
+      margin: 0 0 10px;
+    }
+
+    #uganda-time {
+      color: #00ff41;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    #uganda-date {
+      color: #fff;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
     /* FIXTURE SECTION */
 
     .fixtures-section {
@@ -242,6 +272,14 @@
       </p>
     </section>
 
+    <!-- UGANDA LIVE CLOCK -->
+
+    <section class="live-clock">
+      <h2>UGANDA LIVE TIME</h2>
+      <div id="uganda-time">00:00:00</div>
+      <div id="uganda-date">Loading date...</div>
+    </section>
+
     <!-- FOOTBALL FIXTURES -->
 
     <section class="fixtures-section">
@@ -325,6 +363,33 @@
   <script>
     let allMatches = [];
     let currentStatus = "ALL";
+
+    /* UGANDA LIVE CLOCK */
+
+    function updateUgandaClock() {
+      const now = new Date();
+
+      document.getElementById("uganda-time").textContent =
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Africa/Kampala",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).format(now);
+
+      document.getElementById("uganda-date").textContent =
+        new Intl.DateTimeFormat("en-UG", {
+          timeZone: "Africa/Kampala",
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(now);
+    }
+
+    updateUgandaClock();
+    setInterval(updateUgandaClock, 1000);
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, function(char) {
