@@ -9,6 +9,9 @@ const MIN_HISTORY_MATCHES = 3;
 
 const HISTORY_CACHE_SECONDS = 21600;
 const FIXTURE_CACHE_SECONDS = 60;
+const FINISHED_CACHE_SECONDS = 60;
+const FINISHED_RETENTION_HOURS = 48;
+
 const FIXTURE_DAYS = 7;
 const MAX_API_PERIOD_DAYS = 10;
 
@@ -241,6 +244,92 @@ async function getFixtures(
   return {
     matches,
     cached: false,
+    requests
+  };
+}
+
+// ------------------------------
+// FINISHED MATCHES - 48 HOURS
+// ------------------------------
+
+async function getFinishedMatches(
+  token,
+  today,
+  origin
+) {
+  const dateFrom = addDays(today, -2);
+  const dateTo = today;
+
+  const cacheKey = makeCacheKey(
+    origin,
+    "finished",
+    dateFrom,
+    dateTo
+  );
+
+  const cached = await readCache(cacheKey);
+
+  let matches;
+  let wasCached = false;
+  let requests = 0;
+
+  if (cached && Array.isArray(cached.matches)) {
+    matches = cached.matches;
+    wasCached = true;
+  } else {
+    const params = new URLSearchParams({
+      dateFrom,
+      dateTo,
+      status: "FINISHED"
+    });
+
+    const data = await apiFetch(
+      "/matches?" + params.toString(),
+      token
+    );
+
+    requests++;
+
+    matches = data.matches || [];
+
+    await writeCache(
+      cacheKey,
+      { matches },
+      FINISHED_CACHE_SECONDS
+    );
+  }
+
+  // Apply the retention filter even to cached data.
+  // This prevents expired matches from remaining visible.
+
+  const now = Date.now();
+  const retentionMs =
+    FINISHED_RETENTION_HOURS * 60 * 60 * 1000;
+
+  const filtered = matches.filter(match => {
+    const kickoff = new Date(match.utcDate).getTime();
+
+    return (
+      match.id &&
+      match.status === "FINISHED" &&
+      match.homeTeam?.id &&
+      match.awayTeam?.id &&
+      Number.isFinite(kickoff) &&
+      kickoff <= now &&
+      now - kickoff < retentionMs &&
+      Number.isFinite(match.score?.fullTime?.home) &&
+      Number.isFinite(match.score?.fullTime?.away)
+    );
+  });
+
+  filtered.sort(
+    (a, b) =>
+      new Date(b.utcDate) - new Date(a.utcDate)
+  );
+
+  return {
+    matches: filtered,
+    cached: wasCached,
     requests
   };
 }
@@ -745,10 +834,6 @@ function makePrediction(
 // LIVE MATCH MINUTE
 // ------------------------------
 
-// Use the API minute when available.
-// Otherwise estimate from kickoff time.
-// The estimate assumes a typical 15-minute half-time break.
-
 function estimateLiveMinute(match) {
   if (Number.isFinite(match.minute)) {
     return {
@@ -784,7 +869,6 @@ function estimateLiveMinute(match) {
     };
   }
 
-  // First half.
   if (elapsed < 45) {
     return {
       minute: Math.max(1, elapsed),
@@ -792,7 +876,6 @@ function estimateLiveMinute(match) {
     };
   }
 
-  // Half-time interval.
   if (elapsed < 60) {
     return {
       minute: 45,
@@ -800,8 +883,6 @@ function estimateLiveMinute(match) {
     };
   }
 
-  // Second half, allowing approximately 15 minutes
-  // for the half-time break.
   return {
     minute: Math.min(90, elapsed - 15),
     estimated: true
@@ -835,7 +916,6 @@ function getLiveInfo(match) {
     minuteEstimated = result.estimated;
   }
 
-  // Half-time is not an elapsed-minute estimate.
   if (status === "PAUSED") {
     minute = null;
   }
@@ -925,6 +1005,7 @@ async function handleMatches(request, env) {
 
     const origin = url.origin;
 
+    // Upcoming and live fixtures.
     const fixtureResult = await getFixtures(
       token,
       dateFrom,
@@ -942,6 +1023,14 @@ async function handleMatches(request, env) {
       return new Date(a.utcDate) - new Date(b.utcDate);
     });
 
+    // Independent finished-match feed.
+    const finishedResult = await getFinishedMatches(
+      token,
+      today,
+      origin
+    );
+
+    // Historical data for prediction calculations.
     const historyFrom = addDays(today, -HISTORY_DAYS);
     const historyTo = addDays(today, -1);
 
@@ -956,6 +1045,7 @@ async function handleMatches(request, env) {
       historyResult.matches
     );
 
+    // Generate predictions for upcoming and live matches.
     const outputMatches = matches.map(match => {
       const homeId = match.homeTeam.id;
       const awayId = match.awayTeam.id;
@@ -994,7 +1084,6 @@ async function handleMatches(request, env) {
       return {
         ...match,
 
-        // Expose minute fields for the website.
         minute: liveInfo.minute,
         minuteEstimated: liveInfo.minuteEstimated,
 
@@ -1025,6 +1114,7 @@ async function handleMatches(request, env) {
 
     const apiRequests =
       fixtureResult.requests +
+      finishedResult.requests +
       historyResult.requests;
 
     return json({
@@ -1039,6 +1129,13 @@ async function handleMatches(request, env) {
       count: outputMatches.length,
       liveCount,
       upcomingCount,
+
+      // Finished matches are separate from fixtures.
+      finishedCount: finishedResult.matches.length,
+      finishedMatches: finishedResult.matches,
+
+      finishedRetentionHours: FINISHED_RETENTION_HOURS,
+      finishedCached: finishedResult.cached,
 
       historyStandard: MAX_HISTORY_MATCHES,
       historyDays: HISTORY_DAYS,
@@ -1056,7 +1153,8 @@ async function handleMatches(request, env) {
       model: {
         name: "BOAZ Weighted Poisson Model",
         version: "2.0",
-        confidenceMeaning: "Indicative data-support score, not a verified probability of winning"
+        confidenceMeaning:
+          "Indicative data-support score, not a verified probability of winning"
       },
 
       competitions: [
