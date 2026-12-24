@@ -74,8 +74,6 @@
       margin: 0;
     }
 
-    /* FIXTURE SECTION */
-
     .fixtures-section {
       background: #101a2b;
       border: 2px solid #087a35;
@@ -137,6 +135,10 @@
       border: 2px solid #00ff41;
     }
 
+    .match.finished-match {
+      border: 1px solid #69ff8c;
+    }
+
     .match .competition {
       color: #69ff8c;
       font-size: 14px;
@@ -184,6 +186,11 @@
 
     .live-indicator {
       color: #ff4545;
+      font-weight: 900;
+    }
+
+    .finished-indicator {
+      color: #69ff8c;
       font-weight: 900;
     }
 
@@ -260,8 +267,6 @@
       </p>
     </section>
 
-    <!-- FOOTBALL FIXTURES -->
-
     <section class="fixtures-section">
 
       <h2>FOOTBALL FIXTURES</h2>
@@ -297,8 +302,6 @@
       <div id="match-list"></div>
 
     </section>
-
-    <!-- PREDICTIONS -->
 
     <section class="prediction-card">
 
@@ -348,6 +351,10 @@
     let currentStatus = "ALL";
     let isLoading = false;
 
+    const FINISHED_RETENTION_HOURS = 48;
+    const FINISHED_RETENTION_MS =
+      FINISHED_RETENTION_HOURS * 60 * 60 * 1000;
+
     /* HTML PROTECTION */
 
     function escapeHTML(value) {
@@ -389,6 +396,25 @@
       }
 
       return status || "UNKNOWN";
+    }
+
+    /* CHECK FINISHED MATCH AGE */
+
+    function isWithinFinishedRetention(match) {
+
+      if (match.status !== "FINISHED") {
+        return false;
+      }
+
+      const kickoff = new Date(match.utcDate).getTime();
+
+      if (!Number.isFinite(kickoff)) {
+        return false;
+      }
+
+      const age = Date.now() - kickoff;
+
+      return age >= 0 && age <= FINISHED_RETENTION_MS;
     }
 
     /* FOOTBALL MATCH MINUTE */
@@ -447,6 +473,54 @@
       }).format(parsed) + " EAT";
     }
 
+    /* COMBINE UPCOMING, LIVE AND FINISHED MATCHES */
+
+    function combineMatches(data) {
+
+      const upcomingAndLive = Array.isArray(data.matches)
+        ? data.matches
+        : [];
+
+      const finished = Array.isArray(data.finishedMatches)
+        ? data.finishedMatches
+        : [];
+
+      const combined = [
+        ...upcomingAndLive,
+        ...finished
+      ];
+
+      const uniqueMatches = new Map();
+
+      combined.forEach(match => {
+
+        if (!match || !match.status || !match.utcDate) {
+          return;
+        }
+
+        if (
+          match.status === "FINISHED" &&
+          !isWithinFinishedRetention(match)
+        ) {
+          return;
+        }
+
+        const uniqueKey = match.id !== undefined && match.id !== null
+          ? String(match.id)
+          : [
+              match.utcDate,
+              match.homeTeam?.name,
+              match.awayTeam?.name
+            ].join("-");
+
+        uniqueMatches.set(uniqueKey, match);
+
+      });
+
+      return Array.from(uniqueMatches.values());
+
+    }
+
     /* LOAD FIXTURES */
 
     async function loadMatches() {
@@ -478,7 +552,7 @@
           throw new Error(data.error || "Invalid fixtures response");
         }
 
-        allMatches = data.matches;
+        allMatches = combineMatches(data);
 
         displayMatches(allMatches);
 
@@ -514,18 +588,33 @@
       const message = document.getElementById("message");
       const matchList = document.getElementById("match-list");
 
-      const filteredMatches = currentStatus === "ALL"
-        ? matches
-        : matches.filter(match =>
-            getStatusGroup(match.status) === currentStatus
-          );
+      const filteredMatches = matches.filter(match => {
+
+        const status = getStatusGroup(match.status);
+
+        if (
+          status === "FINISHED" &&
+          !isWithinFinishedRetention(match)
+        ) {
+          return false;
+        }
+
+        return currentStatus === "ALL" ||
+          status === currentStatus;
+
+      });
 
       matchList.innerHTML = "";
 
       if (filteredMatches.length === 0) {
 
-        message.textContent =
-          "No matches available in this category.";
+        if (currentStatus === "FINISHED") {
+          message.textContent =
+            "No finished matches from the last 48 hours.";
+        } else {
+          message.textContent =
+            "No matches available in this category.";
+        }
 
         return;
       }
@@ -544,7 +633,10 @@
         const status = getStatusGroup(match.status);
 
         const fullTime = match.score?.fullTime || {};
-        const currentScore = match.score?.regularTime || fullTime;
+
+        const currentScore = status === "FINISHED"
+          ? fullTime
+          : (match.score?.regularTime || fullTime);
 
         let score = "VS";
 
@@ -560,6 +652,7 @@
         const date = formatMatchDate(match.utcDate);
 
         const isLive = status === "LIVE";
+        const isFinished = status === "FINISHED";
 
         const liveTime = isLive
           ? getLiveMatchTime(match)
@@ -567,9 +660,15 @@
 
         const card = document.createElement("div");
 
-        card.className = isLive
-          ? "match live-match"
-          : "match";
+        card.className = "match";
+
+        if (isLive) {
+          card.classList.add("live-match");
+        }
+
+        if (isFinished) {
+          card.classList.add("finished-match");
+        }
 
         card.innerHTML = `
 
@@ -599,7 +698,13 @@
 
           <div class="status">
 
-            ${isLive ? "LIVE MATCH" : escapeHTML(status)}
+            ${
+              isLive
+                ? '<span class="live-indicator">LIVE MATCH</span>'
+                : isFinished
+                  ? '<span class="finished-indicator">FULL TIME</span>'
+                  : escapeHTML(status)
+            }
 
             | ${escapeHTML(date)}
 
