@@ -14,6 +14,10 @@
   <link rel="stylesheet" href="./style.css">
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       background: #080d18 !important;
       color: #fff !important;
@@ -23,9 +27,9 @@
     }
 
     .boaz-header {
-      background: #101a2b;
-      border-bottom: 3px solid #00ff41;
-      padding: 25px 15px;
+      background: #050d13;
+      border-bottom: 4px solid #00ff41;
+      padding: 20px 15px;
       text-align: center;
     }
 
@@ -34,18 +38,40 @@
       font-size: 32px;
       font-weight: 900;
       margin: 0 0 8px;
+      letter-spacing: 1px;
     }
 
     .boaz-header p {
       color: #fff;
       font-size: 17px;
       margin: 0;
+      font-weight: bold;
     }
 
     .main-content {
-      max-width: 850px;
-      margin: 25px auto;
+      max-width: 1000px;
+      margin: 20px auto;
       padding: 0 15px;
+    }
+
+    /* PROFESSIONAL CHRISTMAS BANNER */
+
+    .festive-banner {
+      display: none;
+      margin: 0 0 22px;
+      width: 100%;
+      overflow: hidden;
+      border: 2px solid #00ff41;
+      border-radius: 12px;
+      box-shadow: 0 0 18px rgba(0,255,65,0.22);
+      background: #06130c;
+    }
+
+    .festive-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
     }
 
     .welcome-card,
@@ -74,48 +100,7 @@
       margin: 0;
     }
 
-    /* CHRISTMAS AND NEW YEAR 2027 */
-
-    .festive-banner {
-      background: linear-gradient(135deg, #061b0c, #103d1b, #080d18);
-      border: 2px solid #00ff41;
-      border-radius: 12px;
-      padding: 24px 12px;
-      margin: 20px 0;
-      text-align: center;
-      box-shadow: 0 0 15px rgba(0,255,65,0.18);
-    }
-
-    .festive-logo {
-      color: #00ff41;
-      font-size: 27px;
-      font-weight: 900;
-      margin-bottom: 12px;
-    }
-
-    .festive-banner h2 {
-      color: #fff;
-      font-size: 25px;
-      margin: 10px 0;
-    }
-
-    .festive-banner .new-year {
-      color: #69ff8c;
-      font-size: 23px;
-      font-weight: 900;
-    }
-
-    .festive-banner p {
-      color: #fff;
-      font-size: 15px;
-      line-height: 1.6;
-      margin: 12px 0;
-    }
-
-    .snowflakes {
-      font-size: 23px;
-      letter-spacing: 5px;
-    }
+    /* FIXTURES */
 
     .fixtures-section {
       background: #101a2b;
@@ -237,6 +222,13 @@
       font-weight: 900;
     }
 
+    /* PREDICTIONS */
+
+    .prediction-card {
+      background: #101a2b;
+      border-color: #087a35;
+    }
+
     .prediction-link {
       display: inline-block;
       background: #00ff41;
@@ -252,6 +244,8 @@
     .prediction-link:hover {
       background: #69ff8c;
     }
+
+    /* FOOTER */
 
     .site-footer {
       background: #101a2b;
@@ -289,6 +283,65 @@
       font-size: 13px;
       margin-top: 18px;
     }
+
+    /* MOBILE DISPLAY */
+
+    @media (max-width: 600px) {
+      .boaz-header {
+        padding: 17px 10px;
+      }
+
+      .boaz-header h1 {
+        font-size: 27px;
+      }
+
+      .boaz-header p {
+        font-size: 14px;
+      }
+
+      .main-content {
+        padding: 0 10px;
+        margin: 15px auto;
+      }
+
+      .festive-banner {
+        border-radius: 9px;
+      }
+
+      .welcome-card,
+      .prediction-card {
+        padding: 20px 12px;
+      }
+
+      .welcome-card h2,
+      .prediction-card h2,
+      .fixtures-section h2 {
+        font-size: 22px;
+      }
+
+      .welcome-card p,
+      .prediction-card p {
+        font-size: 15px;
+      }
+
+      .fixture-controls button {
+        padding: 10px 11px;
+        font-size: 12px;
+      }
+
+      .teams {
+        font-size: 14px;
+      }
+
+      .match .score {
+        font-size: 18px;
+      }
+
+      .prediction-link {
+        font-size: 16px;
+        padding: 13px 17px;
+      }
+    }
   </style>
 </head>
 
@@ -301,31 +354,17 @@
 
   <main class="main-content">
 
-    <!-- TEMPORARY CHRISTMAS BANNER -->
+    <!-- PROFESSIONAL CHRISTMAS AND NEW YEAR BANNER -->
 
     <section id="festive-banner" class="festive-banner">
-
-      <div class="snowflakes">❄️ 🎄 ⚽ 🎄 ❄️</div>
-
-      <div class="festive-logo">
-        🎅 BOAZ FOOTBALL ⚽
-      </div>
-
-      <h2>MERRY CHRISTMAS</h2>
-
-      <div class="new-year">
-        & HAPPY NEW YEAR 2027
-      </div>
-
-      <p>
-        Thank you for supporting BOAZ FOOTBALL.
-        May 2027 bring greater achievements,
-        success and unforgettable football moments!
-      </p>
-
-      <div class="snowflakes">🎁 ❄️ ⚽ ❄️ 🎁</div>
-
+      <img
+        src="./boaz-christmas-2027.png"
+        alt="BOAZ FOOTBALL Merry Christmas and Happy New Year 2027"
+        loading="eager"
+      >
     </section>
+
+    <!-- WELCOME -->
 
     <section class="welcome-card">
 
@@ -338,6 +377,8 @@
       </p>
 
     </section>
+
+    <!-- FOOTBALL FIXTURES -->
 
     <section class="fixtures-section">
 
@@ -375,6 +416,8 @@
 
     </section>
 
+    <!-- PREDICTIONS -->
+
     <section class="prediction-card">
 
       <h2>TODAY'S FOOTBALL PREDICTIONS</h2>
@@ -392,6 +435,8 @@
 
   </main>
 
+  <!-- FOOTER -->
+
   <footer class="site-footer">
 
     <nav class="footer-links">
@@ -401,6 +446,7 @@
     </nav>
 
     <div>
+
       <a class="whatsapp-link"
          href="https://wa.me/256777232502"
          target="_blank"
@@ -409,6 +455,7 @@
       </a>
 
       <p class="whatsapp-link">+256 777 232502</p>
+
     </div>
 
     <p class="copyright">
@@ -774,7 +821,7 @@
         const card = document.createElement("div");
 
         card.className = "match";
-y
+
         if (isLive) {
           card.classList.add("live-match");
         }
