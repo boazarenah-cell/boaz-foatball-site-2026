@@ -74,6 +74,49 @@
       margin: 0;
     }
 
+    /* CHRISTMAS AND NEW YEAR 2027 */
+
+    .festive-banner {
+      background: linear-gradient(135deg, #061b0c, #103d1b, #080d18);
+      border: 2px solid #00ff41;
+      border-radius: 12px;
+      padding: 24px 12px;
+      margin: 20px 0;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,255,65,0.18);
+    }
+
+    .festive-logo {
+      color: #00ff41;
+      font-size: 27px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .festive-banner h2 {
+      color: #fff;
+      font-size: 25px;
+      margin: 10px 0;
+    }
+
+    .festive-banner .new-year {
+      color: #69ff8c;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .festive-banner p {
+      color: #fff;
+      font-size: 15px;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    .snowflakes {
+      font-size: 23px;
+      letter-spacing: 5px;
+    }
+
     .fixtures-section {
       background: #101a2b;
       border: 2px solid #087a35;
@@ -258,13 +301,42 @@
 
   <main class="main-content">
 
+    <!-- TEMPORARY CHRISTMAS BANNER -->
+
+    <section id="festive-banner" class="festive-banner">
+
+      <div class="snowflakes">❄️ 🎄 ⚽ 🎄 ❄️</div>
+
+      <div class="festive-logo">
+        🎅 BOAZ FOOTBALL ⚽
+      </div>
+
+      <h2>MERRY CHRISTMAS</h2>
+
+      <div class="new-year">
+        & HAPPY NEW YEAR 2027
+      </div>
+
+      <p>
+        Thank you for supporting BOAZ FOOTBALL.
+        May 2027 bring greater achievements,
+        success and unforgettable football moments!
+      </p>
+
+      <div class="snowflakes">🎁 ❄️ ⚽ ❄️ 🎁</div>
+
+    </section>
+
     <section class="welcome-card">
+
       <h2>WELCOME TO BOAZ FOOTBALL</h2>
+
       <p>
         Your destination for football fixtures, statistical match analysis
         and football predictions. Follow upcoming matches and explore
         our match-by-match analysis.
       </p>
+
     </section>
 
     <section class="fixtures-section">
@@ -352,6 +424,7 @@
     let isLoading = false;
 
     const FINISHED_RETENTION_HOURS = 48;
+
     const FINISHED_RETENTION_MS =
       FINISHED_RETENTION_HOURS * 60 * 60 * 1000;
 
@@ -371,6 +444,45 @@
 
       });
     }
+
+    /* CHRISTMAS BANNER - UGANDA TIME */
+
+    function updateFestiveBanner() {
+
+      const banner = document.getElementById("festive-banner");
+
+      if (!banner) return;
+
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Kampala",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+
+      const dateParts = {};
+
+      parts.forEach(part => {
+        dateParts[part.type] = Number(part.value);
+      });
+
+      const today =
+        dateParts.year * 10000 +
+        dateParts.month * 100 +
+        dateParts.day;
+
+      const startDate = 20261226;
+      const endDate = 20270115;
+
+      banner.style.display =
+        today >= startDate && today <= endDate
+          ? "block"
+          : "none";
+    }
+
+    updateFestiveBanner();
+
+    setInterval(updateFestiveBanner, 60000);
 
     /* MATCH STATUS */
 
@@ -505,13 +617,14 @@
           return;
         }
 
-        const uniqueKey = match.id !== undefined && match.id !== null
-          ? String(match.id)
-          : [
-              match.utcDate,
-              match.homeTeam?.name,
-              match.awayTeam?.name
-            ].join("-");
+        const uniqueKey =
+          match.id !== undefined && match.id !== null
+            ? String(match.id)
+            : [
+                match.utcDate,
+                match.homeTeam?.name,
+                match.awayTeam?.name
+              ].join("-");
 
         uniqueMatches.set(uniqueKey, match);
 
@@ -661,7 +774,7 @@
         const card = document.createElement("div");
 
         card.className = "match";
-
+y
         if (isLive) {
           card.classList.add("live-match");
         }
