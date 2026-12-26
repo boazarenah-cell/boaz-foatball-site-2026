@@ -1,1 +1,331 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+
+<title>Watch Live | BOAZ FOOTBALL</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #080d18;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #101a2b;
+  padding: 18px;
+  border-bottom: 2px solid #00ff41;
+  text-align: center;
+}
+
+.logo {
+  color: #00ff41;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+header p {
+  color: #aaa;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 14px;
+  background: #101a2b;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+nav a:hover {
+  color: #00ff41;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 18px;
+}
+
+h2 {
+  color: #00ff41;
+  margin-bottom: 15px;
+}
+
+.live-label {
+  color: #ff4040;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.player {
+  background: #000;
+  border: 1px solid #087a35;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+  background: #000;
+}
+
+.player-info {
+  padding: 15px;
+  background: #142238;
+}
+
+.player-info h3 {
+  margin-bottom: 8px;
+}
+
+.player-info p {
+  color: #aaa;
+  font-size: 13px;
+}
+
+.message {
+  padding: 20px;
+  text-align: center;
+  color: #aaa;
+  background: #142238;
+  border-radius: 10px;
+  margin-top: 15px;
+  line-height: 1.6;
+}
+
+.matches {
+  margin-top: 28px;
+}
+
+.match {
+  background: #142238;
+  border: 1px solid #087a35;
+  border-radius: 9px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.match button {
+  background: #00ff41;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 5px;
+  font-weight: bold;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+.match button:hover {
+  background: #69ff8c;
+}
+
+footer {
+  margin-top: 35px;
+  padding: 25px;
+  text-align: center;
+  background: #101a2b;
+  color: #aaa;
+  font-size: 12px;
+  border-top: 1px solid #087a35;
+}
+
+footer a {
+  color: #00ff41;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">⚽ BOAZ FOOTBALL</div>
+  <p>LIVE FOOTBALL • MATCH CENTRE</p>
+</header>
+
+<nav>
+  <a href="index.html">HOME</a>
+  <a href="prediction.html">PREDICTIONS</a>
+  <a href="watch-live.html">WATCH LIVE</a>
+</nav>
+
+<div class="container">
+
+  <h2>LIVE FOOTBALL</h2>
+
+  <div class="live-label">● LIVE STREAMING CENTRE</div>
+
+  <div class="player">
+
+    <video
+      id="videoPlayer"
+      controls
+      playsinline
+      preload="none">
+    </video>
+
+    <div class="player-info">
+      <h3 id="matchTitle">Select a match</h3>
+      <p id="streamStatus">
+        No authorised live stream selected.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="message" id="message">
+    <strong>Welcome to BOAZ LIVE</strong>
+    <br><br>
+    Select a match with an authorised streaming
+    source to watch directly on BOAZ FOOTBALL.
+    <br><br>
+    Live streams will appear here when available.
+  </div>
+
+  <div class="matches">
+    <h2>AVAILABLE STREAMS</h2>
+
+    <div id="matchList">
+      <div class="match">
+        <strong>Live streaming centre</strong>
+        <p style="color:#aaa;margin-top:8px">
+          No streaming sources have been configured.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 BOAZ FOOTBALL</p>
+  <br>
+  <a href="index.html">Home</a> |
+  <a href="about.html">About Us</a> |
+  <a href="privacy-policy.html">Privacy Policy</a> |
+  <a href="terms.html">Terms</a>
+  <br><br>
+  Powered by BOAZ FOOTBALL
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+
+<script>
+const video = document.getElementById("videoPlayer");
+const title = document.getElementById("matchTitle");
+const status = document.getElementById("streamStatus");
+const message = document.getElementById("message");
+
+let hls = null;
+
+// Add only authorised streaming sources here.
+const streams = [];
+
+function playMatch(match) {
+
+  if (!match.url) {
+    status.textContent = "No stream available.";
+    return;
+  }
+
+  video.pause();
+
+  if (hls) {
+    hls.destroy();
+    hls = null;
+  }
+
+  title.textContent = match.name;
+  status.textContent = "Connecting to authorised stream...";
+  message.style.display = "none";
+
+  if (match.url.includes(".m3u8")) {
+
+    if (Hls.isSupported()) {
+      hls = new Hls();
+      hls.loadSource(match.url);
+      hls.attachMedia(video);
+
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        video.play().catch(() => {
+          status.textContent =
+            "Stream ready. Press play to start.";
+        });
+      });
+
+      hls.on(Hls.Events.ERROR, (event, data) => {
+        if (data.fatal) {
+          status.textContent =
+            "Stream unavailable or incompatible.";
+        }
+      });
+
+    } else if (video.canPlayType(
+      "application/vnd.apple.mpegurl"
+    )) {
+      video.src = match.url;
+    } else {
+      status.textContent =
+        "This browser does not support this stream.";
+    }
+
+  } else {
+    video.src = match.url;
+  }
+}
+
+function displayStreams() {
+
+  const list = document.getElementById("matchList");
+
+  if (streams.length === 0) return;
+
+  list.innerHTML = "";
+
+  streams.forEach(match => {
+
+    const item = document.createElement("div");
+    item.className = "match";
+
+    const name = document.createElement("strong");
+    name.textContent = match.name;
+
+    const button = document.createElement("button");
+    button.textContent = "WATCH LIVE";
+
+    button.onclick = () => playMatch(match);
+
+    item.appendChild(name);
+    item.appendChild(document.createElement("br"));
+    item.appendChild(button);
+
+    list.appendChild(item);
+  });
+}
+
+displayStreams();
+</script>
+
+</body>
+</html>
