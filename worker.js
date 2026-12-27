@@ -104,13 +104,19 @@ function weightedAverage(values) {
 // FOOTBALL API
 // ------------------------------
 
-async function apiFetch(path, token) {
+async function apiFetch(path, token, includeGoals = false) {
+  const headers = {
+    "X-Auth-Token": token,
+    "Accept": "application/json"
+  };
+
+  if (includeGoals) {
+    headers["X-Unfold-Goals"] = "true";
+  }
+
   const response = await fetch(API_BASE + path, {
     method: "GET",
-    headers: {
-      "X-Auth-Token": token,
-      "Accept": "application/json"
-    }
+    headers
   });
 
   const data = await response.json().catch(() => ({}));
@@ -125,6 +131,72 @@ async function apiFetch(path, token) {
   }
 
   return data;
+}
+
+// ------------------------------
+// GOAL SCORERS
+// ------------------------------
+
+function getGoalScorers(match) {
+  const goals = Array.isArray(match.goals)
+    ? match.goals
+    : [];
+
+  return goals
+    .filter(goal => goal.scorer || goal.assist || goal.minute != null)
+    .map(goal => {
+      const minute = goal.minute;
+      const injuryTime = goal.injuryTime;
+
+      let minuteLabel = "";
+
+      if (Number.isFinite(minute)) {
+        minuteLabel = String(minute);
+
+        if (Number.isFinite(injuryTime) && injuryTime > 0) {
+          minuteLabel += "+" + injuryTime;
+        }
+
+        minuteLabel += "'";
+      }
+
+      return {
+        scorer: goal.scorer?.name || "Unknown scorer",
+
+        scorerId: goal.scorer?.id ?? null,
+
+        team: goal.team?.name || null,
+
+        teamId: goal.team?.id ?? null,
+
+        minute,
+        injuryTime,
+
+        minuteLabel,
+
+        assist: goal.assist?.name || null,
+
+        assistId: goal.assist?.id ?? null,
+
+        type: goal.type || "REGULAR",
+
+        penalty: goal.type === "PENALTY",
+
+        ownGoal: goal.type === "OWN"
+      };
+    });
+}
+
+function attachGoalScorers(match) {
+  return {
+    ...match,
+
+    goalScorers: getGoalScorers(match),
+
+    goalScorersAvailable:
+      Array.isArray(match.goals) &&
+      match.goals.length > 0
+  };
 }
 
 // ------------------------------
@@ -183,7 +255,7 @@ async function getFixtures(
 ) {
   const cacheKey = makeCacheKey(
     origin,
-    "fixtures",
+    "fixtures-goals-v1",
     dateFrom,
     dateTo
   );
@@ -215,7 +287,8 @@ async function getFixtures(
 
     const data = await apiFetch(
       "/matches?" + params.toString(),
-      token
+      token,
+      true
     );
 
     requests++;
@@ -262,7 +335,7 @@ async function getFinishedMatches(
 
   const cacheKey = makeCacheKey(
     origin,
-    "finished",
+    "finished-goals-v1",
     dateFrom,
     dateTo
   );
@@ -285,7 +358,8 @@ async function getFinishedMatches(
 
     const data = await apiFetch(
       "/matches?" + params.toString(),
-      token
+      token,
+      true
     );
 
     requests++;
@@ -299,28 +373,28 @@ async function getFinishedMatches(
     );
   }
 
-  // Apply the retention filter even to cached data.
-  // This prevents expired matches from remaining visible.
-
   const now = Date.now();
+
   const retentionMs =
     FINISHED_RETENTION_HOURS * 60 * 60 * 1000;
 
-  const filtered = matches.filter(match => {
-    const kickoff = new Date(match.utcDate).getTime();
+  const filtered = matches
+    .filter(match => {
+      const kickoff = new Date(match.utcDate).getTime();
 
-    return (
-      match.id &&
-      match.status === "FINISHED" &&
-      match.homeTeam?.id &&
-      match.awayTeam?.id &&
-      Number.isFinite(kickoff) &&
-      kickoff <= now &&
-      now - kickoff < retentionMs &&
-      Number.isFinite(match.score?.fullTime?.home) &&
-      Number.isFinite(match.score?.fullTime?.away)
-    );
-  });
+      return (
+        match.id &&
+        match.status === "FINISHED" &&
+        match.homeTeam?.id &&
+        match.awayTeam?.id &&
+        Number.isFinite(kickoff) &&
+        kickoff <= now &&
+        now - kickoff < retentionMs &&
+        Number.isFinite(match.score?.fullTime?.home) &&
+        Number.isFinite(match.score?.fullTime?.away)
+      );
+    })
+    .map(attachGoalScorers);
 
   filtered.sort(
     (a, b) =>
@@ -1045,7 +1119,7 @@ async function handleMatches(request, env) {
       historyResult.matches
     );
 
-    // Generate predictions for upcoming and live matches.
+    // Generate predictions and attach scorer information.
     const outputMatches = matches.map(match => {
       const homeId = match.homeTeam.id;
       const awayId = match.awayTeam.id;
@@ -1082,7 +1156,7 @@ async function handleMatches(request, env) {
       const liveInfo = getLiveInfo(match);
 
       return {
-        ...match,
+        ...attachGoalScorers(match),
 
         minute: liveInfo.minute,
         minuteEstimated: liveInfo.minuteEstimated,
@@ -1130,7 +1204,6 @@ async function handleMatches(request, env) {
       liveCount,
       upcomingCount,
 
-      // Finished matches are separate from fixtures.
       finishedCount: finishedResult.matches.length,
       finishedMatches: finishedResult.matches,
 
@@ -1149,6 +1222,13 @@ async function handleMatches(request, env) {
 
       fixtureCached: fixtureResult.cached,
       historyCached: historyResult.cached,
+
+      goalScorersEnabled: true,
+
+      goalScorersSource: "football-data.org",
+
+      goalScorersNote:
+        "Scorer and assist details depend on the coverage and availability of the football data provider.",
 
       model: {
         name: "BOAZ Weighted Poisson Model",
