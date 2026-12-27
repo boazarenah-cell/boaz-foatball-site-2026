@@ -54,7 +54,7 @@
       padding: 0 15px;
     }
 
-    /* PROFESSIONAL CHRISTMAS BANNER */
+    /* CHRISTMAS BANNER */
 
     .festive-banner {
       display: none;
@@ -222,6 +222,55 @@
       font-weight: 900;
     }
 
+    /* AUTOMATIC GOAL SCORERS */
+
+    .goal-scorers {
+      background: #0b1724;
+      border: 1px solid #087a35;
+      border-radius: 8px;
+      padding: 11px;
+      margin-top: 13px;
+      text-align: left;
+    }
+
+    .goal-scorers h3 {
+      color: #00ff41;
+      font-size: 14px;
+      margin: 0 0 9px;
+      text-align: center;
+    }
+
+    .scorer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 2px;
+      border-bottom: 1px solid #203a35;
+      font-size: 13px;
+    }
+
+    .scorer-row:last-child {
+      border-bottom: none;
+    }
+
+    .scorer-name {
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .scorer-minute {
+      color: #69ff8c;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .scorer-details {
+      color: #aaa;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
     /* PREDICTIONS */
 
     .prediction-card {
@@ -284,7 +333,7 @@
       margin-top: 18px;
     }
 
-    /* MOBILE DISPLAY */
+    /* MOBILE */
 
     @media (max-width: 600px) {
       .boaz-header {
@@ -354,8 +403,6 @@
 
   <main class="main-content">
 
-    <!-- PROFESSIONAL CHRISTMAS AND NEW YEAR BANNER -->
-
     <section id="festive-banner" class="festive-banner">
       <img
         src="./boaz-christmas-2027.png"
@@ -364,10 +411,7 @@
       >
     </section>
 
-    <!-- WELCOME -->
-
     <section class="welcome-card">
-
       <h2>WELCOME TO BOAZ FOOTBALL</h2>
 
       <p>
@@ -375,10 +419,7 @@
         and football predictions. Follow upcoming matches and explore
         our match-by-match analysis.
       </p>
-
     </section>
-
-    <!-- FOOTBALL FIXTURES -->
 
     <section class="fixtures-section">
 
@@ -416,8 +457,6 @@
 
     </section>
 
-    <!-- PREDICTIONS -->
-
     <section class="prediction-card">
 
       <h2>TODAY'S FOOTBALL PREDICTIONS</h2>
@@ -434,8 +473,6 @@
     </section>
 
   </main>
-
-  <!-- FOOTER -->
 
   <footer class="site-footer">
 
@@ -573,10 +610,10 @@
 
       const age = Date.now() - kickoff;
 
-      return age >= 0 && age <= FINISHED_RETENTION_MS;
+      return age >= 0 && age < FINISHED_RETENTION_MS;
     }
 
-    /* FOOTBALL MATCH MINUTE */
+    /* LIVE MATCH TIME */
 
     function getLiveMatchTime(match) {
 
@@ -632,7 +669,7 @@
       }).format(parsed) + " EAT";
     }
 
-    /* COMBINE UPCOMING, LIVE AND FINISHED MATCHES */
+    /* COMBINE MATCHES */
 
     function combineMatches(data) {
 
@@ -679,6 +716,81 @@
 
       return Array.from(uniqueMatches.values());
 
+    }
+
+    /* GOAL SCORER DISPLAY */
+
+    function renderGoalScorers(match) {
+
+      const goals = Array.isArray(match.goalScorers)
+        ? match.goalScorers
+        : [];
+
+      if (!goals.length) {
+        return "";
+      }
+
+      const sortedGoals = [...goals].sort((a, b) => {
+        const aMinute = Number(a.minute) || 0;
+        const bMinute = Number(b.minute) || 0;
+
+        return aMinute - bMinute;
+      });
+
+      return `
+        <div class="goal-scorers">
+
+          <h3>⚽ GOAL SCORERS</h3>
+
+          ${sortedGoals.map(goal => {
+
+            const scorer =
+              escapeHTML(goal.scorer || "Unknown scorer");
+
+            const team =
+              escapeHTML(goal.team || "");
+
+            const minute =
+              escapeHTML(goal.minuteLabel || "");
+
+            const assist = goal.assist
+              ? "Assist: " + escapeHTML(goal.assist)
+              : "";
+
+            let goalType = "";
+
+            if (goal.ownGoal) {
+              goalType = "Own goal";
+            } else if (goal.penalty) {
+              goalType = "Penalty";
+            }
+
+            return `
+              <div class="scorer-row">
+
+                <div>
+                  <div class="scorer-name">
+                    ⚽ ${scorer}
+                  </div>
+
+                  <div class="scorer-details">
+                    ${team}
+                    ${goalType ? " | " + goalType : ""}
+                    ${assist ? " | " + assist : ""}
+                  </div>
+                </div>
+
+                <span class="scorer-minute">
+                  ${minute}
+                </span>
+
+              </div>
+            `;
+
+          }).join("")}
+
+        </div>
+      `;
     }
 
     /* LOAD FIXTURES */
@@ -741,7 +853,7 @@
       }
     }
 
-    /* DISPLAY FIXTURES */
+    /* DISPLAY MATCHES */
 
     function displayMatches(matches) {
 
@@ -768,13 +880,10 @@
 
       if (filteredMatches.length === 0) {
 
-        if (currentStatus === "FINISHED") {
-          message.textContent =
-            "No finished matches from the last 48 hours.";
-        } else {
-          message.textContent =
-            "No matches available in this category.";
-        }
+        message.textContent =
+          currentStatus === "FINISHED"
+            ? "No finished matches from the last 48 hours."
+            : "No matches available in this category.";
 
         return;
       }
@@ -818,6 +927,8 @@
           ? getLiveMatchTime(match)
           : "";
 
+        const scorerHTML = renderGoalScorers(match);
+
         const card = document.createElement("div");
 
         card.className = "match";
@@ -855,6 +966,8 @@
               ${escapeHTML(liveTime)}
             </div>
           ` : ""}
+
+          ${scorerHTML}
 
           <div class="status">
 
