@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d18">
   <meta name="description" content="BOAZ FOOTBALL - Football fixtures, predictions and match analysis.">
-
   <title>BOAZ FOOTBALL | Football Predictions</title>
 
   <link rel="manifest" href="./manifest.json">
@@ -14,9 +13,7 @@
   <link rel="stylesheet" href="./style.css">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       background: #080d18 !important;
@@ -53,8 +50,6 @@
       margin: 20px auto;
       padding: 0 15px;
     }
-
-    /* CHRISTMAS BANNER */
 
     .festive-banner {
       display: none;
@@ -100,8 +95,6 @@
       margin: 0;
     }
 
-    /* FIXTURES */
-
     .fixtures-section {
       background: #101a2b;
       border: 2px solid #087a35;
@@ -110,9 +103,7 @@
       margin-bottom: 22px;
     }
 
-    .fixtures-section h2 {
-      text-align: center;
-    }
+    .fixtures-section h2 { text-align: center; }
 
     .fixture-controls {
       display: flex;
@@ -159,13 +150,8 @@
       padding: 16px 12px;
     }
 
-    .match.live-match {
-      border: 2px solid #00ff41;
-    }
-
-    .match.finished-match {
-      border: 1px solid #69ff8c;
-    }
+    .match.live-match { border: 2px solid #00ff41; }
+    .match.finished-match { border: 1px solid #69ff8c; }
 
     .match .competition {
       color: #69ff8c;
@@ -222,8 +208,7 @@
       font-weight: 900;
     }
 
-    /* AUTOMATIC GOAL SCORERS */
-
+    /* GOAL SCORERS */
     .goal-scorers {
       background: #0b1724;
       border: 1px solid #087a35;
@@ -250,9 +235,7 @@
       font-size: 13px;
     }
 
-    .scorer-row:last-child {
-      border-bottom: none;
-    }
+    .scorer-row:last-child { border-bottom: none; }
 
     .scorer-name {
       color: #fff;
@@ -271,7 +254,12 @@
       margin-top: 4px;
     }
 
-    /* PREDICTIONS */
+    .scorer-unavailable {
+      color: #aaa;
+      font-size: 12px;
+      text-align: center;
+      padding: 6px;
+    }
 
     .prediction-card {
       background: #101a2b;
@@ -290,11 +278,7 @@
       margin-top: 12px;
     }
 
-    .prediction-link:hover {
-      background: #69ff8c;
-    }
-
-    /* FOOTER */
+    .prediction-link:hover { background: #69ff8c; }
 
     .site-footer {
       background: #101a2b;
@@ -333,29 +317,17 @@
       margin-top: 18px;
     }
 
-    /* MOBILE */
-
     @media (max-width: 600px) {
-      .boaz-header {
-        padding: 17px 10px;
-      }
-
-      .boaz-header h1 {
-        font-size: 27px;
-      }
-
-      .boaz-header p {
-        font-size: 14px;
-      }
+      .boaz-header { padding: 17px 10px; }
+      .boaz-header h1 { font-size: 27px; }
+      .boaz-header p { font-size: 14px; }
 
       .main-content {
         padding: 0 10px;
         margin: 15px auto;
       }
 
-      .festive-banner {
-        border-radius: 9px;
-      }
+      .festive-banner { border-radius: 9px; }
 
       .welcome-card,
       .prediction-card {
@@ -378,13 +350,8 @@
         font-size: 12px;
       }
 
-      .teams {
-        font-size: 14px;
-      }
-
-      .match .score {
-        font-size: 18px;
-      }
+      .teams { font-size: 14px; }
+      .match .score { font-size: 18px; }
 
       .prediction-link {
         font-size: 16px;
@@ -395,7 +362,6 @@
 </head>
 
 <body>
-
   <header class="boaz-header">
     <h1>BOAZ FOOTBALL</h1>
     <p>Football Predictions | Match Analysis</p>
@@ -413,7 +379,6 @@
 
     <section class="welcome-card">
       <h2>WELCOME TO BOAZ FOOTBALL</h2>
-
       <p>
         Your destination for football fixtures, statistical match analysis
         and football predictions. Follow upcoming matches and explore
@@ -422,18 +387,14 @@
     </section>
 
     <section class="fixtures-section">
-
       <h2>FOOTBALL FIXTURES</h2>
 
       <div class="fixture-controls">
-
         <button class="active" onclick="showStatus('ALL', this)">
           ALL MATCHES
         </button>
 
-        <button onclick="showStatus('LIVE', this)">
-          LIVE
-        </button>
+        <button onclick="showStatus('LIVE', this)">LIVE</button>
 
         <button onclick="showStatus('SCHEDULED', this)">
           UPCOMING
@@ -443,24 +404,15 @@
           FINISHED
         </button>
 
-        <button onclick="loadMatches()">
-          REFRESH
-        </button>
-
+        <button onclick="loadMatches()">REFRESH</button>
       </div>
 
-      <div id="message">
-        Loading football fixtures...
-      </div>
-
+      <div id="message">Loading football fixtures...</div>
       <div id="match-list"></div>
-
     </section>
 
     <section class="prediction-card">
-
       <h2>TODAY'S FOOTBALL PREDICTIONS</h2>
-
       <p>
         Explore upcoming football matches, league information,
         match statistics and available prediction markets.
@@ -469,13 +421,11 @@
       <a class="prediction-link" href="./prediction.html">
         VIEW ALL PREDICTIONS
       </a>
-
     </section>
 
   </main>
 
   <footer class="site-footer">
-
     <nav class="footer-links">
       <a href="./about.html">ABOUT US</a>
       <a href="./privacy.html">PRIVACY POLICY</a>
@@ -483,7 +433,6 @@
     </nav>
 
     <div>
-
       <a class="whatsapp-link"
          href="https://wa.me/256777232502"
          target="_blank"
@@ -492,32 +441,25 @@
       </a>
 
       <p class="whatsapp-link">+256 777 232502</p>
-
     </div>
 
     <p class="copyright">
       © 2026 BOAZ FOOTBALL. All rights reserved.
     </p>
-
   </footer>
 
   <script>
-
     let allMatches = [];
     let currentStatus = "ALL";
     let isLoading = false;
 
     const FINISHED_RETENTION_HOURS = 48;
-
     const FINISHED_RETENTION_MS =
       FINISHED_RETENTION_HOURS * 60 * 60 * 1000;
 
-    /* HTML PROTECTION */
-
+    // Protect displayed text from HTML injection.
     function escapeHTML(value) {
-
       return String(value ?? "").replace(/[&<>"']/g, function(char) {
-
         return {
           "&": "&amp;",
           "<": "&lt;",
@@ -525,16 +467,12 @@
           '"': "&quot;",
           "'": "&#39;"
         }[char];
-
       });
     }
 
-    /* CHRISTMAS BANNER - UGANDA TIME */
-
+    // CHRISTMAS BANNER - UGANDA TIME
     function updateFestiveBanner() {
-
       const banner = document.getElementById("festive-banner");
-
       if (!banner) return;
 
       const parts = new Intl.DateTimeFormat("en-GB", {
@@ -545,7 +483,6 @@
       }).formatToParts(new Date());
 
       const dateParts = {};
-
       parts.forEach(part => {
         dateParts[part.type] = Number(part.value);
       });
@@ -555,23 +492,17 @@
         dateParts.month * 100 +
         dateParts.day;
 
-      const startDate = 20261226;
-      const endDate = 20270115;
-
       banner.style.display =
-        today >= startDate && today <= endDate
+        today >= 20261226 && today <= 20270115
           ? "block"
           : "none";
     }
 
     updateFestiveBanner();
-
     setInterval(updateFestiveBanner, 60000);
 
-    /* MATCH STATUS */
-
+    // MATCH STATUS
     function getStatusGroup(status) {
-
       if ([
         "LIVE",
         "IN_PLAY",
@@ -594,41 +525,25 @@
       return status || "UNKNOWN";
     }
 
-    /* CHECK FINISHED MATCH AGE */
-
+    // FINISHED MATCH AGE
     function isWithinFinishedRetention(match) {
-
-      if (match.status !== "FINISHED") {
-        return false;
-      }
+      if (match.status !== "FINISHED") return false;
 
       const kickoff = new Date(match.utcDate).getTime();
-
-      if (!Number.isFinite(kickoff)) {
-        return false;
-      }
+      if (!Number.isFinite(kickoff)) return false;
 
       const age = Date.now() - kickoff;
-
       return age >= 0 && age < FINISHED_RETENTION_MS;
     }
 
-    /* LIVE MATCH TIME */
-
+    // LIVE MATCH TIME
     function getLiveMatchTime(match) {
-
       const status = match.status;
 
       if (status === "FINISHED") return "FT";
-
-      if (status === "PAUSED" || status === "HALFTIME") {
-        return "HT";
-      }
-
+      if (status === "PAUSED" || status === "HALFTIME") return "HT";
       if (status === "SUSPENDED") return "SUSPENDED";
-
       if (status === "POSTPONED") return "POSTPONED";
-
       if (status === "CANCELLED") return "CANCELLED";
 
       const minute = Number(match.minute);
@@ -650,17 +565,12 @@
       return minute + "'";
     }
 
-    /* MATCH DATE */
-
+    // MATCH DATE
     function formatMatchDate(date) {
-
       if (!date) return "Date unavailable";
 
       const parsed = new Date(date);
-
-      if (isNaN(parsed.getTime())) {
-        return "Date unavailable";
-      }
+      if (isNaN(parsed.getTime())) return "Date unavailable";
 
       return new Intl.DateTimeFormat("en-UG", {
         timeZone: "Africa/Kampala",
@@ -669,10 +579,8 @@
       }).format(parsed) + " EAT";
     }
 
-    /* COMBINE MATCHES */
-
+    // COMBINE MATCHES
     function combineMatches(data) {
-
       const upcomingAndLive = Array.isArray(data.matches)
         ? data.matches
         : [];
@@ -681,18 +589,11 @@
         ? data.finishedMatches
         : [];
 
-      const combined = [
-        ...upcomingAndLive,
-        ...finished
-      ];
-
+      const combined = [...upcomingAndLive, ...finished];
       const uniqueMatches = new Map();
 
       combined.forEach(match => {
-
-        if (!match || !match.status || !match.utcDate) {
-          return;
-        }
+        if (!match || !match.status || !match.utcDate) return;
 
         if (
           match.status === "FINISHED" &&
@@ -711,54 +612,103 @@
               ].join("-");
 
         uniqueMatches.set(uniqueKey, match);
-
       });
 
       return Array.from(uniqueMatches.values());
-
     }
 
-    /* GOAL SCORER DISPLAY */
+    // NORMALISE GOAL DATA
+    // Supports both worker goalScorers and original API goals.
+    function getNormalisedGoals(match) {
+      let goals = [];
 
+      if (Array.isArray(match.goalScorers)) {
+        goals = match.goalScorers;
+      } else if (Array.isArray(match.goals)) {
+        goals = match.goals.map(goal => ({
+          scorer: goal.scorer?.name || goal.scorer || "Unknown scorer",
+          team: goal.team?.name || goal.team || "",
+          minute: goal.minute,
+          injuryTime: goal.injuryTime,
+          minuteLabel: "",
+          assist: goal.assist?.name || goal.assist || "",
+          ownGoal: goal.type === "OWN" || goal.ownGoal === true,
+          penalty: goal.type === "PENALTY" || goal.penalty === true
+        }));
+      }
+
+      return goals.map(goal => {
+        const minute = Number(goal.minute);
+        const injuryTime = Number(goal.injuryTime);
+
+        let minuteLabel = goal.minuteLabel || "";
+
+        if (!minuteLabel && Number.isFinite(minute)) {
+          minuteLabel = String(minute);
+
+          if (Number.isFinite(injuryTime) && injuryTime > 0) {
+            minuteLabel += "+" + injuryTime;
+          }
+
+          minuteLabel += "'";
+        }
+
+        return {
+          scorer: goal.scorer?.name || goal.scorer || "Unknown scorer",
+          team: goal.team?.name || goal.team || "",
+          minute: Number.isFinite(minute) ? minute : 0,
+          minuteLabel,
+          assist: goal.assist?.name || goal.assist || "",
+          ownGoal: goal.ownGoal === true || goal.type === "OWN",
+          penalty: goal.penalty === true || goal.type === "PENALTY"
+        };
+      });
+    }
+
+    // GOAL SCORER DISPLAY
     function renderGoalScorers(match) {
+      const goals = getNormalisedGoals(match);
 
-      const goals = Array.isArray(match.goalScorers)
-        ? match.goalScorers
-        : [];
+      if (goals.length === 0) {
+        const homeScore =
+          match.score?.fullTime?.home ??
+          match.score?.regularTime?.home ??
+          0;
 
-      if (!goals.length) {
+        const awayScore =
+          match.score?.fullTime?.away ??
+          match.score?.regularTime?.away ??
+          0;
+
+        if (Number(homeScore) > 0 || Number(awayScore) > 0) {
+          return `
+            <div class="goal-scorers">
+              <h3>⚽ GOAL SCORERS</h3>
+              <div class="scorer-unavailable">
+                Scorer details have not been supplied by the data provider yet.
+              </div>
+            </div>
+          `;
+        }
+
         return "";
       }
 
-      const sortedGoals = [...goals].sort((a, b) => {
-        const aMinute = Number(a.minute) || 0;
-        const bMinute = Number(b.minute) || 0;
-
-        return aMinute - bMinute;
-      });
+      goals.sort((a, b) => a.minute - b.minute);
 
       return `
         <div class="goal-scorers">
-
           <h3>⚽ GOAL SCORERS</h3>
 
-          ${sortedGoals.map(goal => {
-
-            const scorer =
-              escapeHTML(goal.scorer || "Unknown scorer");
-
-            const team =
-              escapeHTML(goal.team || "");
-
-            const minute =
-              escapeHTML(goal.minuteLabel || "");
-
+          ${goals.map(goal => {
+            const scorer = escapeHTML(goal.scorer);
+            const team = escapeHTML(goal.team);
+            const minute = escapeHTML(goal.minuteLabel);
             const assist = goal.assist
               ? "Assist: " + escapeHTML(goal.assist)
               : "";
 
             let goalType = "";
-
             if (goal.ownGoal) {
               goalType = "Own goal";
             } else if (goal.penalty) {
@@ -767,12 +717,8 @@
 
             return `
               <div class="scorer-row">
-
                 <div>
-                  <div class="scorer-name">
-                    ⚽ ${scorer}
-                  </div>
-
+                  <div class="scorer-name">⚽ ${scorer}</div>
                   <div class="scorer-details">
                     ${team}
                     ${goalType ? " | " + goalType : ""}
@@ -780,23 +726,16 @@
                   </div>
                 </div>
 
-                <span class="scorer-minute">
-                  ${minute}
-                </span>
-
+                <span class="scorer-minute">${minute}</span>
               </div>
             `;
-
           }).join("")}
-
         </div>
       `;
     }
 
-    /* LOAD FIXTURES */
-
+    // LOAD FIXTURES
     async function loadMatches() {
-
       if (isLoading) return;
 
       isLoading = true;
@@ -809,10 +748,10 @@
       }
 
       try {
-
-        const response = await fetch("/api/matches", {
-          cache: "no-store"
-        });
+        const response = await fetch(
+          "/api/matches?refresh=" + Date.now(),
+          { cache: "no-store" }
+        );
 
         if (!response.ok) {
           throw new Error("API request failed: " + response.status);
@@ -825,43 +764,32 @@
         }
 
         allMatches = combineMatches(data);
-
         displayMatches(allMatches);
 
       } catch (error) {
-
         console.error("Match loading error:", error);
 
         if (allMatches.length === 0) {
-
           message.textContent =
             "Unable to load fixtures. Please refresh and try again.";
 
           matchList.innerHTML = "";
-
         } else {
-
           message.textContent =
             "Connection problem. Showing previously loaded fixtures.";
-
         }
 
       } finally {
-
         isLoading = false;
-
       }
     }
 
-    /* DISPLAY MATCHES */
-
+    // DISPLAY MATCHES
     function displayMatches(matches) {
-
       const message = document.getElementById("message");
       const matchList = document.getElementById("match-list");
 
       const filteredMatches = matches.filter(match => {
-
         const status = getStatusGroup(match.status);
 
         if (
@@ -873,13 +801,11 @@
 
         return currentStatus === "ALL" ||
           status === currentStatus;
-
       });
 
       matchList.innerHTML = "";
 
       if (filteredMatches.length === 0) {
-
         message.textContent =
           currentStatus === "FINISHED"
             ? "No finished matches from the last 48 hours."
@@ -892,7 +818,6 @@
         filteredMatches.length + " matches found.";
 
       filteredMatches.forEach(match => {
-
         const home = match.homeTeam?.name || "Home team";
         const away = match.awayTeam?.name || "Away team";
 
@@ -919,7 +844,6 @@
         }
 
         const date = formatMatchDate(match.utcDate);
-
         const isLive = status === "LIVE";
         const isFinished = status === "FINISHED";
 
@@ -930,25 +854,17 @@
         const scorerHTML = renderGoalScorers(match);
 
         const card = document.createElement("div");
-
         card.className = "match";
 
-        if (isLive) {
-          card.classList.add("live-match");
-        }
-
-        if (isFinished) {
-          card.classList.add("finished-match");
-        }
+        if (isLive) card.classList.add("live-match");
+        if (isFinished) card.classList.add("finished-match");
 
         card.innerHTML = `
-
           <div class="competition">
             ${escapeHTML(competition)}
           </div>
 
           <div class="teams">
-
             <span>${escapeHTML(home)}</span>
 
             <strong class="score">
@@ -956,7 +872,6 @@
             </strong>
 
             <span>${escapeHTML(away)}</span>
-
           </div>
 
           ${isLive ? `
@@ -970,7 +885,6 @@
           ${scorerHTML}
 
           <div class="status">
-
             ${
               isLive
                 ? '<span class="live-indicator">LIVE MATCH</span>'
@@ -978,22 +892,16 @@
                   ? '<span class="finished-indicator">FULL TIME</span>'
                   : escapeHTML(status)
             }
-
             | ${escapeHTML(date)}
-
           </div>
-
         `;
 
         matchList.appendChild(card);
-
       });
     }
 
-    /* FILTER MATCHES */
-
+    // FILTER MATCHES
     function showStatus(status, button) {
-
       currentStatus = status;
 
       document.querySelectorAll(".fixture-controls button")
@@ -1006,32 +914,23 @@
       displayMatches(allMatches);
     }
 
-    /* INITIAL LOAD */
-
+    // INITIAL LOAD
     loadMatches();
 
-    /* AUTOMATIC REFRESH EVERY 30 SECONDS */
-
+    // AUTOMATIC REFRESH EVERY 30 SECONDS
     setInterval(function() {
       loadMatches();
     }, 30000);
 
-    /* SERVICE WORKER */
-
+    // SERVICE WORKER
     if ("serviceWorker" in navigator) {
-
       window.addEventListener("load", function() {
-
         navigator.serviceWorker.register("./service-worker.js")
           .catch(function(error) {
             console.log("Service worker registration failed:", error);
           });
-
       });
-
     }
-
   </script>
-
 </body>
 </html>
