@@ -1,5 +1,6 @@
 
 const API_BASE = "https://api.football-data.org/v4";
+const GOAL_API_BASE = "https://api.goal-api.com/v1";
 const TIME_ZONE = "Africa/Kampala";
 const CACHE = caches.default;
 
@@ -11,17 +12,15 @@ const HISTORY_CACHE_SECONDS = 21600;
 const FIXTURE_CACHE_SECONDS = 60;
 const FINISHED_CACHE_SECONDS = 60;
 const FINISHED_RETENTION_HOURS = 48;
+const GOAL_LIVE_CACHE_SECONDS = 10;
+const GOAL_EVENTS_CACHE_SECONDS = 15;
 
 const FIXTURE_DAYS = 7;
 const MAX_API_PERIOD_DAYS = 10;
 
 const INCLUDED_STATUSES = [
-  "SCHEDULED",
-  "TIMED",
-  "IN_PLAY",
-  "PAUSED",
-  "SUSPENDED",
-  "POSTPONED"
+  "SCHEDULED", "TIMED", "IN_PLAY",
+  "PAUSED", "SUSPENDED", "POSTPONED"
 ];
 
 const LIVE_STATUSES = ["IN_PLAY", "PAUSED"];
@@ -92,7 +91,6 @@ function weightedAverage(values) {
 
   for (let i = 0; i < values.length; i++) {
     const weight = Math.exp(-i * 0.18);
-
     total += values[i] * weight;
     totalWeight += weight;
   }
@@ -100,8 +98,12 @@ function weightedAverage(values) {
   return totalWeight > 0 ? total / totalWeight : 0;
 }
 
+function safeArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+
 // ------------------------------
-// FOOTBALL API
+// FOOTBALL-DATA.ORG API
 // ------------------------------
 
 async function apiFetch(path, token, includeGoals = false) {
@@ -134,73 +136,364 @@ async function apiFetch(path, token, includeGoals = false) {
 }
 
 // ------------------------------
-// GOAL SCORERS
+// GOAL API AUTHENTICATION
 // ------------------------------
 
-function getGoalScorers(match) {
-  const goals = Array.isArray(match.goals)
-    ? match.goals
-    : [];
+async function goalApiFetch(path, token) {
+  if (!token) {
+    throw new Error("GOAL_API_KEY secret is missing");
+  }
 
-  return goals
-    .filter(goal => goal.scorer || goal.assist || goal.minute != null)
-    .map(goal => {
-      const minute = goal.minute;
-      const injuryTime = goal.injuryTime;
+  const response = await fetch(GOAL_API_BASE + path, {
+    method: "GET",
+    headers: {
+      "Authorization": "Bearer " + token,
+      "Accept": "application/json"
+    }
+  });
 
-      let minuteLabel = "";
+  const data = await response.json().catch(() => ({}));
 
-      if (Number.isFinite(minute)) {
-        minuteLabel = String(minute);
+  if (!response.ok) {
+    throw new Error(
+      "GOAL API HTTP " +
+      response.status +
+      ": " +
+      (data.message || response.statusText)
+    );
+  }
 
-        if (Number.isFinite(injuryTime) && injuryTime > 0) {
-          minuteLabel += "+" + injuryTime;
-        }
+  if (data.success === false) {
+    throw new Error(
+      data.message || "GOAL API reported an unsuccessful request"
+    );
+  }
 
-        minuteLabel += "'";
-      }
-
-      return {
-        scorer: goal.scorer?.name || "Unknown scorer",
-
-        scorerId: goal.scorer?.id ?? null,
-
-        team: goal.team?.name || null,
-
-        teamId: goal.team?.id ?? null,
-
-        minute,
-        injuryTime,
-
-        minuteLabel,
-
-        assist: goal.assist?.name || null,
-
-        assistId: goal.assist?.id ?? null,
-
-        type: goal.type || "REGULAR",
-
-        penalty: goal.type === "PENALTY",
-
-        ownGoal: goal.type === "OWN"
-      };
-    });
+  return data;
 }
 
-function attachGoalScorers(match) {
+// ------------------------------
+// GOAL API RESPONSE HELPERS
+// ------------------------------
+
+function unwrapGoalData(response) {
+  return response?.data ?? response;
+}
+
+function findArray(data, possibleKeys) {
+  if (Array.isArray(data)) return data;
+
+  if (!data || typeof data !== "object") {
+    return [];
+  }
+
+  for (const key of possibleKeys) {
+    if (Array.isArray(data[key])) {
+      return data[key];
+    }
+  }
+
+  if (data.data) {
+    return findArray(data.data, possibleKeys);
+  }
+
+  return [];
+}
+
+function getGoalFixturesArray(response) {
+  const data = unwrapGoalData(response);
+
+  return findArray(data, [
+    "fixtures",
+    "matches",
+    "results",
+    "items"
+  ]);
+}
+
+function getGoalEventsArray(response) {
+  const data = unwrapGoalData(response);
+
+  return findArray(data, [
+    "events",
+    "goals",
+    "items",
+    "results"
+  ]);
+}
+
+// ------------------------------
+// GOAL API TEAM AND FIXTURE HELPERS
+// ------------------------------
+
+function normalizeTeamName(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\b(fc|cf|afc|sc|club|football club)\b/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function readTeamName(team) {
+  if (typeof team === "string") return team;
+
+  if (!team || typeof team !== "object") {
+    return "";
+  }
+
+  return (
+    team.name ||
+    team.teamName ||
+    team.team_name ||
+    team.displayName ||
+    team.shortName ||
+    ""
+  );
+}
+
+function readFixtureTeams(fixture) {
+  const home =
+    fixture.homeTeam ||
+    fixture.home_team ||
+    fixture.home ||
+    fixture.teams?.home ||
+    {};
+
+  const away =
+    fixture.awayTeam ||
+    fixture.away_team ||
+    fixture.away ||
+    fixture.teams?.away ||
+    {};
+
   return {
-    ...match,
-
-    goalScorers: getGoalScorers(match),
-
-    goalScorersAvailable:
-      Array.isArray(match.goals) &&
-      match.goals.length > 0
+    home: readTeamName(home),
+    away: readTeamName(away)
   };
 }
 
+function readFixtureKickoff(fixture) {
+  return (
+    fixture.kickoffUtc ||
+    fixture.kickoff_utc ||
+    fixture.utcDate ||
+    fixture.startTime ||
+    fixture.start_time ||
+    fixture.date ||
+    null
+  );
+}
+
+function readGoalFixtureId(fixture) {
+  return (
+    fixture.id ??
+    fixture.fixtureId ??
+    fixture.fixture_id ??
+    fixture.internalId ??
+    fixture.internal_id ??
+    null
+  );
+}
+
+function findMatchingGoalFixture(match, goalFixtures) {
+  const homeName = normalizeTeamName(match.homeTeam?.name);
+  const awayName = normalizeTeamName(match.awayTeam?.name);
+
+  if (!homeName || !awayName) return null;
+
+  const footballKickoff = new Date(match.utcDate).getTime();
+
+  for (const fixture of goalFixtures) {
+    const teams = readFixtureTeams(fixture);
+
+    const goalHome = normalizeTeamName(teams.home);
+    const goalAway = normalizeTeamName(teams.away);
+
+    if (
+      !goalHome ||
+      !goalAway ||
+      homeName !== goalHome ||
+      awayName !== goalAway
+    ) {
+      continue;
+    }
+
+    const goalKickoff = new Date(
+      readFixtureKickoff(fixture)
+    ).getTime();
+
+    // Do not match unrelated fixtures with the same teams.
+    if (
+      Number.isFinite(footballKickoff) &&
+      Number.isFinite(goalKickoff) &&
+      Math.abs(footballKickoff - goalKickoff) >
+        6 * 60 * 60 * 1000
+    ) {
+      continue;
+    }
+
+    const id = readGoalFixtureId(fixture);
+
+    if (id !== null) {
+      return {
+        id: String(id),
+        fixture
+      };
+    }
+  }
+
+  return null;
+}
+
 // ------------------------------
-// CACHE
+// GOAL API EVENT PARSING
+// ------------------------------
+
+function readPersonName(person) {
+  if (typeof person === "string") return person;
+
+  if (!person || typeof person !== "object") {
+    return null;
+  }
+
+  return (
+    person.name ||
+    person.playerName ||
+    person.player_name ||
+    person.fullName ||
+    person.full_name ||
+    null
+  );
+}
+
+function readEventMinute(event) {
+  const value =
+    event.minute ??
+    event.elapsed ??
+    event.time?.elapsed ??
+    event.time?.minute ??
+    null;
+
+  if (typeof value === "number") return value;
+
+  if (typeof value === "string") {
+    const parsed = parseInt(value, 10);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
+}
+
+function readEventInjuryTime(event) {
+  const value =
+    event.injuryTime ??
+    event.injury_time ??
+    event.extraTime ??
+    event.extra_time ??
+    event.time?.extra ??
+    null;
+
+  const parsed = Number(value);
+
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseGoalEvents(events) {
+  const result = [];
+
+  for (const event of events) {
+    if (!event || typeof event !== "object") continue;
+
+    const type = String(
+      event.type ||
+      event.eventType ||
+      event.event_type ||
+      event.detail ||
+      ""
+    ).toLowerCase();
+
+    const scorerObject =
+      event.scorer ||
+      event.player ||
+      event.goalScorer ||
+      event.goal_scorer ||
+      event.playerScored ||
+      null;
+
+    const scorer = readPersonName(scorerObject);
+
+    const isGoal =
+      type.includes("goal") ||
+      type.includes("penalty") ||
+      type.includes("own") ||
+      Boolean(scorer);
+
+    if (!isGoal || !scorer) continue;
+
+    const minute = readEventMinute(event);
+    const injuryTime = readEventInjuryTime(event);
+
+    let minuteLabel = "";
+
+    if (minute !== null) {
+      minuteLabel = String(minute);
+
+      if (injuryTime !== null && injuryTime > 0) {
+        minuteLabel += "+" + injuryTime;
+      }
+
+      minuteLabel += "'";
+    }
+
+    const team =
+      event.team ||
+      event.teamName ||
+      event.team_name ||
+      null;
+
+    const assist =
+      event.assist ||
+      event.assistPlayer ||
+      event.assist_player ||
+      null;
+
+    result.push({
+      scorer,
+      scorerId:
+        scorerObject && typeof scorerObject === "object"
+          ? scorerObject.id ?? null
+          : null,
+
+      team: readTeamName(team) || null,
+      teamId:
+        team && typeof team === "object"
+          ? team.id ?? null
+          : null,
+
+      minute,
+      injuryTime,
+      minuteLabel,
+
+      assist: readPersonName(assist),
+      assistId:
+        assist && typeof assist === "object"
+          ? assist.id ?? null
+          : null,
+
+      type: event.type || event.detail || "GOAL",
+      penalty: type.includes("penalty"),
+      ownGoal: type.includes("own"),
+
+      source: "GOAL API"
+    });
+  }
+
+  return result;
+}
+
+// ------------------------------
+// GOAL API LIVE FIXTURES CACHE
 // ------------------------------
 
 function makeCacheKey(origin, type, dateFrom, dateTo) {
@@ -241,6 +534,176 @@ async function writeCache(key, data, seconds) {
   } catch {
     // Cache failures must not stop the API.
   }
+}
+
+async function getGoalLiveFixtures(token, origin) {
+  const cacheKey = makeCacheKey(
+    origin,
+    "goal-live-fixtures-v1",
+    "live",
+    "live"
+  );
+
+  const cached = await readCache(cacheKey);
+
+  if (cached && Array.isArray(cached.fixtures)) {
+    return {
+      fixtures: cached.fixtures,
+      cached: true,
+      error: null
+    };
+  }
+
+  try {
+    const response = await goalApiFetch(
+      "/fixtures/live",
+      token
+    );
+
+    const fixtures = getGoalFixturesArray(response);
+
+    await writeCache(
+      cacheKey,
+      { fixtures },
+      GOAL_LIVE_CACHE_SECONDS
+    );
+
+    return {
+      fixtures,
+      cached: false,
+      error: null
+    };
+
+  } catch (error) {
+    return {
+      fixtures: [],
+      cached: false,
+      error: error.message
+    };
+  }
+}
+
+// ------------------------------
+// GOAL API MATCH EVENTS
+// ------------------------------
+
+async function getGoalFixtureEvents(
+  fixtureId,
+  token,
+  origin
+) {
+  const cacheKey = makeCacheKey(
+    origin,
+    "goal-events-" + fixtureId,
+    "live",
+    "live"
+  );
+
+  const cached = await readCache(cacheKey);
+
+  if (cached && Array.isArray(cached.events)) {
+    return {
+      events: cached.events,
+      cached: true,
+      error: null
+    };
+  }
+
+  try {
+    const response = await goalApiFetch(
+      "/fixtures/" +
+      encodeURIComponent(fixtureId) +
+      "/events",
+      token
+    );
+
+    const events = parseGoalEvents(
+      getGoalEventsArray(response)
+    );
+
+    await writeCache(
+      cacheKey,
+      { events },
+      GOAL_EVENTS_CACHE_SECONDS
+    );
+
+    return {
+      events,
+      cached: false,
+      error: null
+    };
+
+  } catch (error) {
+    return {
+      events: [],
+      cached: false,
+      error: error.message
+    };
+  }
+}
+
+// ------------------------------
+// GOAL SCORERS: FOOTBALL-DATA FALLBACK
+// ------------------------------
+
+function getGoalScorers(match) {
+  const goals = safeArray(match.goals);
+
+  return goals
+    .filter(goal =>
+      goal.scorer ||
+      goal.assist ||
+      goal.minute != null
+    )
+    .map(goal => {
+      const minute = goal.minute;
+      const injuryTime = goal.injuryTime;
+
+      let minuteLabel = "";
+
+      if (Number.isFinite(minute)) {
+        minuteLabel = String(minute);
+
+        if (
+          Number.isFinite(injuryTime) &&
+          injuryTime > 0
+        ) {
+          minuteLabel += "+" + injuryTime;
+        }
+
+        minuteLabel += "'";
+      }
+
+      return {
+        scorer: goal.scorer?.name || "Unknown scorer",
+        scorerId: goal.scorer?.id ?? null,
+        team: goal.team?.name || null,
+        teamId: goal.team?.id ?? null,
+        minute,
+        injuryTime,
+        minuteLabel,
+        assist: goal.assist?.name || null,
+        assistId: goal.assist?.id ?? null,
+        type: goal.type || "REGULAR",
+        penalty: goal.type === "PENALTY",
+        ownGoal: goal.type === "OWN",
+        source: "football-data.org"
+      };
+    });
+}
+
+function attachGoalScorers(match) {
+  const scorers = getGoalScorers(match);
+
+  return {
+    ...match,
+    goalScorers: scorers,
+    goalScorersAvailable: scorers.length > 0,
+    goalScorersSource:
+      scorers.length > 0
+        ? "football-data.org"
+        : "Not available"
+  };
 }
 
 // ------------------------------
@@ -630,7 +1093,6 @@ function calculateTeamStats(matches, teamId) {
 
   return {
     played: overallScored.length,
-
     scored: weightedAverage(overallScored),
     conceded: weightedAverage(overallConceded),
 
@@ -775,12 +1237,7 @@ function makePrediction(
         poisson(expectedHomeGoals, h) *
         poisson(expectedAwayGoals, a);
 
-      scores.push({
-        h,
-        a,
-        probability
-      });
-
+      scores.push({ h, a, probability });
       totalProbability += probability;
 
       if (probability > bestProbability) {
@@ -811,17 +1268,9 @@ function makePrediction(
       awayWin += probability;
     }
 
-    if (score.h + score.a >= 2) {
-      over15 += probability;
-    }
-
-    if (score.h + score.a >= 3) {
-      over25 += probability;
-    }
-
-    if (score.h > 0 && score.a > 0) {
-      btts += probability;
-    }
+    if (score.h + score.a >= 2) over15 += probability;
+    if (score.h + score.a >= 3) over25 += probability;
+    if (score.h > 0 && score.a > 0) btts += probability;
   }
 
   const percent = value => Math.round(value * 100);
@@ -868,13 +1317,10 @@ function makePrediction(
 
   return {
     available: true,
-
     homeWin: outcomes[0],
     draw: outcomes[1],
     awayWin: outcomes[2],
-
     correctScore: bestScore,
-
     over15: percent(over15),
     over25: percent(over25),
     btts: percent(btts),
@@ -889,14 +1335,10 @@ function makePrediction(
 
     homeMatches: homeStats.played,
     awayMatches: awayStats.played,
-
     confidence,
-
     confidenceType: "data_support_score",
-
     homeHistorySource,
     awayHistorySource,
-
     leagueHistoryMatches: league.matches,
 
     analysis:
@@ -917,19 +1359,13 @@ function estimateLiveMinute(match) {
   }
 
   if (!match.utcDate) {
-    return {
-      minute: null,
-      estimated: false
-    };
+    return { minute: null, estimated: false };
   }
 
   const kickoff = new Date(match.utcDate).getTime();
 
   if (!Number.isFinite(kickoff)) {
-    return {
-      minute: null,
-      estimated: false
-    };
+    return { minute: null, estimated: false };
   }
 
   const elapsed = Math.floor(
@@ -937,10 +1373,7 @@ function estimateLiveMinute(match) {
   );
 
   if (elapsed < 0) {
-    return {
-      minute: null,
-      estimated: false
-    };
+    return { minute: null, estimated: false };
   }
 
   if (elapsed < 45) {
@@ -951,10 +1384,7 @@ function estimateLiveMinute(match) {
   }
 
   if (elapsed < 60) {
-    return {
-      minute: 45,
-      estimated: true
-    };
+    return { minute: 45, estimated: true };
   }
 
   return {
@@ -985,7 +1415,6 @@ function getLiveInfo(match) {
 
   if (status === "IN_PLAY") {
     const result = estimateLiveMinute(match);
-
     minute = result.minute;
     minuteEstimated = result.estimated;
   }
@@ -997,7 +1426,6 @@ function getLiveInfo(match) {
   return {
     isLive,
     status,
-
     minute,
     minuteEstimated,
 
@@ -1079,7 +1507,7 @@ async function handleMatches(request, env) {
 
     const origin = url.origin;
 
-    // Upcoming and live fixtures.
+    // Existing football-data.org fixtures.
     const fixtureResult = await getFixtures(
       token,
       dateFrom,
@@ -1097,14 +1525,14 @@ async function handleMatches(request, env) {
       return new Date(a.utcDate) - new Date(b.utcDate);
     });
 
-    // Independent finished-match feed.
+    // Existing finished-match feed.
     const finishedResult = await getFinishedMatches(
       token,
       today,
       origin
     );
 
-    // Historical data for prediction calculations.
+    // Existing historical data.
     const historyFrom = addDays(today, -HISTORY_DAYS);
     const historyTo = addDays(today, -1);
 
@@ -1115,63 +1543,123 @@ async function handleMatches(request, env) {
       origin
     );
 
+    // Retrieve GOAL API live fixtures independently.
+    const goalToken = env.GOAL_API_KEY || "";
+
+    let goalLiveResult = {
+      fixtures: [],
+      cached: false,
+      error: goalToken
+        ? null
+        : "GOAL_API_KEY secret is missing"
+    };
+
+    if (goalToken) {
+      goalLiveResult = await getGoalLiveFixtures(
+        goalToken,
+        origin
+      );
+    }
+
     const history = buildTeamHistory(
       historyResult.matches
     );
 
-    // Generate predictions and attach scorer information.
-    const outputMatches = matches.map(match => {
-      const homeId = match.homeTeam.id;
-      const awayId = match.awayTeam.id;
+    let goalEventsRequests = 0;
+    let goalMatchedFixtures = 0;
+    let goalScorersFound = 0;
 
-      const competitionId = match.competition?.id;
+    // Attach GOAL API events to live matches only.
+    const outputMatches = await Promise.all(
+      matches.map(async match => {
+        let scorerData = attachGoalScorers(match);
 
-      const homeRelevant = getRelevantHistory(
-        history,
-        homeId,
-        competitionId
-      );
+        if (
+          LIVE_STATUSES.includes(match.status) &&
+          goalToken &&
+          goalLiveResult.fixtures.length > 0
+        ) {
+          const goalFixture = findMatchingGoalFixture(
+            match,
+            goalLiveResult.fixtures
+          );
 
-      const awayRelevant = getRelevantHistory(
-        history,
-        awayId,
-        competitionId
-      );
+          if (goalFixture) {
+            goalMatchedFixtures++;
 
-      const homeStats = calculateTeamStats(
-        homeRelevant.matches,
-        homeId
-      );
+            const eventResult = await getGoalFixtureEvents(
+              goalFixture.id,
+              goalToken,
+              origin
+            );
 
-      const awayStats = calculateTeamStats(
-        awayRelevant.matches,
-        awayId
-      );
+            if (!eventResult.cached) {
+              goalEventsRequests++;
+            }
 
-      const league = calculateLeagueAverages(
-        historyResult.matches,
-        competitionId
-      );
+            if (eventResult.events.length > 0) {
+              scorerData = {
+                ...scorerData,
+                goalScorers: eventResult.events,
+                goalScorersAvailable: true,
+                goalScorersSource: "GOAL API"
+              };
 
-      const liveInfo = getLiveInfo(match);
+              goalScorersFound++;
+            }
+          }
+        }
 
-      return {
-        ...attachGoalScorers(match),
+        const homeId = match.homeTeam.id;
+        const awayId = match.awayTeam.id;
+        const competitionId = match.competition?.id;
 
-        minute: liveInfo.minute,
-        minuteEstimated: liveInfo.minuteEstimated,
+        const homeRelevant = getRelevantHistory(
+          history,
+          homeId,
+          competitionId
+        );
 
-        live: liveInfo,
+        const awayRelevant = getRelevantHistory(
+          history,
+          awayId,
+          competitionId
+        );
 
-        prediction: makePrediction(
-          homeStats,
-          awayStats,
-          league,
-          homeRelevant.source,
-          awayRelevant.source
-        )
-      };
-    });
+        const homeStats = calculateTeamStats(
+          homeRelevant.matches,
+          homeId
+        );
+
+        const awayStats = calculateTeamStats(
+          awayRelevant.matches,
+          awayId
+        );
+
+        const league = calculateLeagueAverages(
+          historyResult.matches,
+          competitionId
+        );
+
+        const liveInfo = getLiveInfo(match);
+
+        return {
+          ...scorerData,
+
+          minute: liveInfo.minute,
+          minuteEstimated: liveInfo.minuteEstimated,
+          live: liveInfo,
+
+          prediction: makePrediction(
+            homeStats,
+            awayStats,
+            league,
+            homeRelevant.source,
+            awayRelevant.source
+          )
+        };
+      })
+    );
 
     const liveCount = outputMatches.filter(
       match => match.live.isLive
@@ -1189,7 +1677,10 @@ async function handleMatches(request, env) {
     const apiRequests =
       fixtureResult.requests +
       finishedResult.requests +
-      historyResult.requests;
+      historyResult.requests +
+      goalEventsRequests +
+      (goalToken && !goalLiveResult.cached &&
+       !goalLiveResult.error ? 1 : 0);
 
     return json({
       success: true,
@@ -1197,7 +1688,6 @@ async function handleMatches(request, env) {
       date: today,
       dateFrom,
       dateTo,
-
       timezone: TIME_ZONE,
 
       count: outputMatches.length,
@@ -1213,7 +1703,6 @@ async function handleMatches(request, env) {
       historyStandard: MAX_HISTORY_MATCHES,
       historyDays: HISTORY_DAYS,
       minimumHistory: MIN_HISTORY_MATCHES,
-
       historyMatches: historyResult.matches.length,
 
       predictionsAvailable: availablePredictions,
@@ -1224,11 +1713,24 @@ async function handleMatches(request, env) {
       historyCached: historyResult.cached,
 
       goalScorersEnabled: true,
+      goalScorersSource: "GOAL API with football-data.org fallback",
 
-      goalScorersSource: "football-data.org",
+      goalApi: {
+        configured: Boolean(goalToken),
+        authenticated: Boolean(
+          goalToken &&
+          !goalLiveResult.error
+        ),
+        liveFixturesReceived:
+          goalLiveResult.fixtures.length,
+        matchedLiveFixtures: goalMatchedFixtures,
+        liveMatchesWithGoalScorers: goalScorersFound,
+        cached: goalLiveResult.cached,
+        error: goalLiveResult.error
+      },
 
       goalScorersNote:
-        "Scorer and assist details depend on the coverage and availability of the football data provider.",
+        "GOAL API events are used when a matching live fixture and goal events are available. Otherwise football-data.org scorer data is used when available.",
 
       model: {
         name: "BOAZ Weighted Poisson Model",
