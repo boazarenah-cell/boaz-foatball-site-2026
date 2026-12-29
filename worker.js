@@ -20,8 +20,6 @@ const GOAL_EVENTS_CACHE_SECONDS = 15;
 const FIXTURE_DAYS = 7;
 const MAX_API_PERIOD_DAYS = 10;
 
-// Free-plan protection
-const API_GAP_MS = 6500;
 const API_RETRY_LIMIT = 1;
 
 const INCLUDED_STATUSES = [
@@ -158,80 +156,59 @@ async function writeCache(key, data, seconds) {
 // FOOTBALL API RATE PROTECTION
 // ------------------------------
 
-// Serializes requests inside one Worker execution.
-// Cloudflare Cache is not a global atomic lock.
-
-let lastFootballRequest = 0;
-let footballQueue = Promise.resolve();
+// No global promise queue.
+// Every API request is awaited within its own request.
 
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function scheduleFootballRequest(task) {
-  const current = footballQueue.then(async () => {
-    const elapsed = Date.now() - lastFootballRequest;
-
-    if (elapsed < API_GAP_MS) {
-      await wait(API_GAP_MS - elapsed);
-    }
-
-    lastFootballRequest = Date.now();
-
-    return task();
-  });
-
-  footballQueue = current.catch(() => {});
-
-  return current;
-}
-
 async function apiFetch(path, token, includeGoals = false) {
-  return scheduleFootballRequest(async () => {
-    let attempt = 0;
+  let attempt = 0;
 
-    while (true) {
-      const headers = {
-        "X-Auth-Token": token,
-        "Accept": "application/json"
-      };
+  while (true) {
+    const headers = {
+      "X-Auth-Token": token,
+      "Accept": "application/json"
+    };
 
-      if (includeGoals) {
-        headers["X-Unfold-Goals"] = "true";
-      }
-
-      const response = await fetch(API_BASE + path, {
-        method: "GET",
-        headers
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok) return data;
-
-      if (response.status === 429 && attempt < API_RETRY_LIMIT) {
-        const retryAfter = Number(
-          response.headers.get("Retry-After")
-        );
-
-        await wait(
-          Number.isFinite(retryAfter) && retryAfter > 0
-            ? Math.min(retryAfter * 1000, 60000)
-            : 15000
-        );
-
-        attempt++;
-        continue;
-      }
-
-      throw new Error(
-        "Football API error " +
-        response.status +
-        ": " +
-        (data.message || response.statusText)
-      );
+    if (includeGoals) {
+      headers["X-Unfold-Goals"] = "true";
     }
-  });
+
+    const response = await fetch(API_BASE + path, {
+      method: "GET",
+      headers
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.ok) {
+      return data;
+    }
+
+    if (response.status === 429 && attempt < API_RETRY_LIMIT) {
+      const retryAfter = Number(
+        response.headers.get("Retry-After")
+      );
+
+      await wait(
+        Number.isFinite(retryAfter) && retryAfter > 0
+          ? Math.min(retryAfter * 1000, 60000)
+          : 15000
+      );
+
+      attempt++;
+      continue;
+    }
+
+    throw new Error(
+      "Football API error " +
+      response.status +
+      ": " +
+      (data.message || response.statusText)
+    );
+  }
 }
 
 // ------------------------------
@@ -450,8 +427,7 @@ function parseGoalEvents(events) {
       !(
         type.includes("goal") ||
         type.includes("penalty") ||
-        type.includes("own") ||
-        scorerObject
+        type.includes("own")
       )
     ) continue;
 
@@ -673,55 +649,41 @@ async function getFixtures(token, from, to, origin) {
     };
   }
 
-  try {
-    const all = new Map();
-    let requests = 0;
+  const all = new Map();
+  let requests = 0;
 
-    for (
-      let start = from;
-      start <= to;
-      start = addDays(start, MAX_API_PERIOD_DAYS)
-    ) {
-      const end = [
-        to,
-        addDays(start, MAX_API_PERIOD_DAYS - 1)
-      ].sort()[0];
+  for (
+    let start = from;
+    start <= to;
+    start = addDays(start, MAX_API_PERIOD_DAYS)
+  ) {
+    const end = [
+      to,
+      addDays(start, MAX_API_PERIOD_DAYS - 1)
+    ].sort()[0];
 
-      const data = await fetchMatchPeriod(
-        token, start, end, null, true
-      );
+    const data = await fetchMatchPeriod(
+      token, start, end, null, true
+    );
 
-      requests++;
+    requests++;
 
-      for (const match of data.matches || []) {
-        if (
-          INCLUDED_STATUSES.includes(match.status) &&
-          match.homeTeam?.id &&
-          match.awayTeam?.id
-        ) {
-          all.set(match.id, match);
-        }
+    for (const match of data.matches || []) {
+      if (
+        INCLUDED_STATUSES.includes(match.status) &&
+        match.homeTeam?.id &&
+        match.awayTeam?.id
+      ) {
+        all.set(match.id, match);
       }
     }
-
-    const matches = Array.from(all.values());
-
-    await writeCache(key, { matches }, FIXTURE_CACHE_SECONDS);
-
-    return { matches, cached: false, requests };
-  } catch (error) {
-    if (cached?.matches) {
-      return {
-        matches: cached.matches,
-        cached: true,
-        requests: 0,
-        stale: true,
-        error: error.message
-      };
-    }
-
-    throw error;
   }
+
+  const matches = Array.from(all.values());
+
+  await writeCache(key, { matches }, FIXTURE_CACHE_SECONDS);
+
+  return { matches, cached: false, requests };
 }
 
 // ------------------------------
@@ -739,23 +701,19 @@ async function getFinishedMatches(token, today, origin) {
 
   let matches = cached?.matches || [];
   let requests = 0;
-  let wasCached = Boolean(cached);
+  const wasCached = Boolean(cached);
 
   if (!cached) {
-    try {
-      const data = await fetchMatchPeriod(
-        token, from, today, "FINISHED", true
-      );
+    const data = await fetchMatchPeriod(
+      token, from, today, "FINISHED", true
+    );
 
-      matches = data.matches || [];
-      requests = 1;
+    matches = data.matches || [];
+    requests = 1;
 
-      await writeCache(
-        key, { matches }, FINISHED_CACHE_SECONDS
-      );
-    } catch (error) {
-      if (!matches.length) throw error;
-    }
+    await writeCache(
+      key, { matches }, FINISHED_CACHE_SECONDS
+    );
   }
 
   const now = Date.now();
@@ -808,60 +766,46 @@ async function getHistory(token, from, to, origin) {
     };
   }
 
-  try {
-    const all = new Map();
-    let requests = 0;
+  const all = new Map();
+  let requests = 0;
 
-    for (
-      let start = from;
-      start <= to;
-      start = addDays(start, MAX_API_PERIOD_DAYS)
-    ) {
-      const end = [
-        to,
-        addDays(start, MAX_API_PERIOD_DAYS - 1)
-      ].sort()[0];
+  for (
+    let start = from;
+    start <= to;
+    start = addDays(start, MAX_API_PERIOD_DAYS)
+  ) {
+    const end = [
+      to,
+      addDays(start, MAX_API_PERIOD_DAYS - 1)
+    ].sort()[0];
 
-      const data = await fetchMatchPeriod(
-        token, start, end, "FINISHED"
-      );
-
-      requests++;
-
-      for (const match of data.matches || []) {
-        if (
-          match.id &&
-          match.status === "FINISHED" &&
-          match.homeTeam?.id &&
-          match.awayTeam?.id &&
-          Number.isFinite(match.score?.fullTime?.home) &&
-          Number.isFinite(match.score?.fullTime?.away)
-        ) {
-          all.set(match.id, match);
-        }
-      }
-    }
-
-    const matches = Array.from(all.values());
-
-    await writeCache(
-      key, { matches }, HISTORY_CACHE_SECONDS
+    const data = await fetchMatchPeriod(
+      token, start, end, "FINISHED"
     );
 
-    return { matches, cached: false, requests };
-  } catch (error) {
-    if (cached?.matches) {
-      return {
-        matches: cached.matches,
-        cached: true,
-        requests: 0,
-        stale: true,
-        error: error.message
-      };
-    }
+    requests++;
 
-    throw error;
+    for (const match of data.matches || []) {
+      if (
+        match.id &&
+        match.status === "FINISHED" &&
+        match.homeTeam?.id &&
+        match.awayTeam?.id &&
+        Number.isFinite(match.score?.fullTime?.home) &&
+        Number.isFinite(match.score?.fullTime?.away)
+      ) {
+        all.set(match.id, match);
+      }
+    }
   }
+
+  const matches = Array.from(all.values());
+
+  await writeCache(
+    key, { matches }, HISTORY_CACHE_SECONDS
+  );
+
+  return { matches, cached: false, requests };
 }
 
 // ------------------------------
