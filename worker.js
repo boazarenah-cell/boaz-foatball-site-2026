@@ -19,8 +19,9 @@ const GOAL_EVENTS_CACHE_SECONDS = 15;
 
 const FIXTURE_DAYS = 7;
 const MAX_API_PERIOD_DAYS = 10;
-
 const API_RETRY_LIMIT = 1;
+
+const MODEL_VERSION = "2.0";
 
 const INCLUDED_STATUSES = [
   "SCHEDULED",
@@ -155,9 +156,6 @@ async function writeCache(key, data, seconds) {
 // ------------------------------
 // FOOTBALL API RATE PROTECTION
 // ------------------------------
-
-// No global promise queue.
-// Every API request is awaited within its own request.
 
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -1111,6 +1109,181 @@ function makePrediction(
 }
 
 // ------------------------------
+// PRIVATE D1 PREDICTION STORAGE
+// ------------------------------
+
+// Uses the existing Cloudflare binding:
+// env.BOAZ_DB
+//
+// Original predictions are inserted once.
+// The unique fixture_id index prevents duplicates.
+
+async function savePrivatePredictions(db, matches) {
+  if (!db) {
+    return {
+      ok: false,
+      attempted: 0,
+      error: "BOAZ_DB binding is missing"
+    };
+  }
+
+  const now = Date.now();
+
+  const eligible = safeArray(matches).filter(match => {
+    const kickoff = new Date(match.utcDate).getTime();
+
+    return (
+      match.id !== null &&
+      match.id !== undefined &&
+      ["SCHEDULED", "TIMED"].includes(match.status) &&
+      Number.isFinite(kickoff) &&
+      kickoff > now &&
+      match.prediction?.available === true
+    );
+  });
+
+  if (!eligible.length) {
+    return {
+      ok: true,
+      attempted: 0
+    };
+  }
+
+  const statements = eligible.map(match => {
+    return db.prepare(`
+      INSERT OR IGNORE INTO private_predictions (
+        fixture_id,
+        home_team,
+        away_team,
+        competition,
+        kickoff_time,
+        prediction_json,
+        model_version
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).bind(
+      String(match.id),
+      match.homeTeam?.name || "Unknown",
+      match.awayTeam?.name || "Unknown",
+      match.competition?.name ||
+        match.competition?.code ||
+        "Unknown",
+      match.utcDate,
+      JSON.stringify(match.prediction),
+      MODEL_VERSION
+    );
+  });
+
+  try {
+    // Use small batches to keep database operations manageable.
+    for (let i = 0; i < statements.length; i += 50) {
+      await db.batch(statements.slice(i, i + 50));
+    }
+
+    return {
+      ok: true,
+      attempted: eligible.length
+    };
+  } catch (error) {
+    console.error("BOAZ prediction storage error:", error);
+
+    return {
+      ok: false,
+      attempted: eligible.length,
+      error: error.message
+    };
+  }
+}
+
+// ------------------------------
+// PRIVATE D1 RESULT SETTLEMENT
+// ------------------------------
+
+// Actual scores are saved separately.
+// Already settled results are never overwritten.
+
+async function settlePrivatePredictionResults(db, finishedMatches) {
+  if (!db) {
+    return {
+      ok: false,
+      attempted: 0,
+      error: "BOAZ_DB binding is missing"
+    };
+  }
+
+  const eligible = safeArray(finishedMatches).filter(match => {
+    return (
+      match.id !== null &&
+      match.id !== undefined &&
+      match.status === "FINISHED" &&
+      Number.isInteger(match.score?.fullTime?.home) &&
+      Number.isInteger(match.score?.fullTime?.away)
+    );
+  });
+
+  if (!eligible.length) {
+    return {
+      ok: true,
+      attempted: 0
+    };
+  }
+
+  const settledAt = new Date().toISOString();
+
+  const statements = eligible.map(match => {
+    return db.prepare(`
+      INSERT INTO prediction_results (
+        prediction_id,
+        actual_home_goals,
+        actual_away_goals,
+        settlement_status,
+        settled_at
+      )
+      SELECT
+        id,
+        ?,
+        ?,
+        'SETTLED',
+        ?
+      FROM private_predictions
+      WHERE fixture_id = ?
+
+      ON CONFLICT(prediction_id) DO UPDATE SET
+        actual_home_goals = excluded.actual_home_goals,
+        actual_away_goals = excluded.actual_away_goals,
+        settlement_status = 'SETTLED',
+        settled_at = excluded.settled_at
+
+      WHERE prediction_results.settlement_status = 'PENDING'
+    `).bind(
+      match.score.fullTime.home,
+      match.score.fullTime.away,
+      settledAt,
+      String(match.id)
+    );
+  });
+
+  try {
+    for (let i = 0; i < statements.length; i += 50) {
+      await db.batch(statements.slice(i, i + 50));
+    }
+
+    return {
+      ok: true,
+      attempted: eligible.length
+    };
+  } catch (error) {
+    console.error("BOAZ result settlement error:", error);
+
+    return {
+      ok: false,
+      attempted: eligible.length,
+      error: error.message
+    };
+  }
+}
+
+// ------------------------------
 // LIVE MATCH MINUTE
 // ------------------------------
 
@@ -1357,6 +1530,26 @@ async function handleMatches(request, env) {
       })
     );
 
+    // ------------------------------
+    // SAVE ORIGINAL UPCOMING PREDICTIONS
+    // ------------------------------
+
+    const database = env.BOAZ_DB;
+
+    const predictionStorage = await savePrivatePredictions(
+      database,
+      outputMatches
+    );
+
+    // ------------------------------
+    // SETTLE FINISHED PREDICTIONS
+    // ------------------------------
+
+    const resultSettlement = await settlePrivatePredictionResults(
+      database,
+      finishedResult.matches
+    );
+
     const liveCount = outputMatches.filter(
       match => match.live.isLive
     ).length;
@@ -1404,7 +1597,18 @@ async function handleMatches(request, env) {
       fixtureCached: fixtureResult.cached,
       historyCached: historyResult.cached,
 
+      // Database operation status only.
+      // No private prediction records are exposed.
+      database: {
+        configured: Boolean(database),
+        predictionStorage: predictionStorage.ok,
+        predictionAttempts: predictionStorage.attempted,
+        resultSettlement: resultSettlement.ok,
+        settlementAttempts: resultSettlement.attempted
+      },
+
       goalScorersEnabled: true,
+
       goalScorersSource:
         "GOAL API with football-data.org fallback",
 
@@ -1425,7 +1629,7 @@ async function handleMatches(request, env) {
 
       model: {
         name: "BOAZ Weighted Poisson Model",
-        version: "2.0",
+        version: MODEL_VERSION,
         confidenceMeaning:
           "Indicative data-support score, not a verified probability of winning"
       },
@@ -1442,6 +1646,8 @@ async function handleMatches(request, env) {
     });
 
   } catch (error) {
+    console.error("BOAZ Worker error:", error);
+
     return json({
       success: false,
       error: error.message
