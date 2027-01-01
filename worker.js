@@ -4,7 +4,6 @@ const GOAL_API_BASE = "https://api.goal-api.com/v1";
 const TIME_ZONE = "Africa/Kampala";
 const CACHE = caches.default;
 
-// BOAZ FOOTBALL SETTINGS
 const MAX_HISTORY_MATCHES = 5;
 const HISTORY_DAYS = 90;
 const MIN_HISTORY_MATCHES = 3;
@@ -41,9 +40,9 @@ const corsHeaders = {
   "Cache-Control": "no-store"
 };
 
-// ------------------------------
+// ==================================
 // GENERAL HELPERS
-// ------------------------------
+// ==================================
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -104,34 +103,30 @@ function weightedAverage(values) {
     totalWeight += weight;
   }
 
-  return totalWeight > 0 ? total / totalWeight : 0;
+  return total / totalWeight;
 }
 
 function safeArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
-// ------------------------------
+// ==================================
 // CLOUDFLARE CACHE
-// ------------------------------
+// ==================================
 
 function makeCacheKey(origin, type, from, to) {
-  const url = new URL(
+  return new URL(
     "/__boaz_cache/" +
     type + "/" + from + "/" + to,
     origin
-  );
-
-  return url.toString();
+  ).toString();
 }
 
 async function readCache(key) {
   try {
     const response = await CACHE.match(new Request(key));
 
-    if (!response) return null;
-
-    return await response.json();
+    return response ? await response.json() : null;
   } catch {
     return null;
   }
@@ -149,13 +144,13 @@ async function writeCache(key, data, seconds) {
       })
     );
   } catch {
-    // Cache failures must not stop the Worker.
+    // Cache errors must not stop the Worker.
   }
 }
 
-// ------------------------------
-// FOOTBALL API RATE PROTECTION
-// ------------------------------
+// ==================================
+// FOOTBALL-DATA API
+// ==================================
 
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -175,17 +170,16 @@ async function apiFetch(path, token, includeGoals = false) {
     }
 
     const response = await fetch(API_BASE + path, {
-      method: "GET",
       headers
     });
 
     const data = await response.json().catch(() => ({}));
 
-    if (response.ok) {
-      return data;
-    }
+    if (response.ok) return data;
 
-    if (response.status === 429 && attempt < API_RETRY_LIMIT) {
+    if (response.status === 429 &&
+        attempt < API_RETRY_LIMIT) {
+
       const retryAfter = Number(
         response.headers.get("Retry-After")
       );
@@ -209,21 +203,20 @@ async function apiFetch(path, token, includeGoals = false) {
   }
 }
 
-// ------------------------------
+// ==================================
 // GOAL API
-// ------------------------------
+// ==================================
 
 async function goalApiFetch(path, token) {
-  if (!token) {
-    throw new Error("GOAL_API_KEY secret is missing");
-  }
-
-  const response = await fetch(GOAL_API_BASE + path, {
-    headers: {
-      "Authorization": "Bearer " + token,
-      "Accept": "application/json"
+  const response = await fetch(
+    GOAL_API_BASE + path,
+    {
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/json"
+      }
     }
-  });
+  );
 
   const data = await response.json().catch(() => ({}));
 
@@ -363,10 +356,6 @@ function findMatchingGoalFixture(match, fixtures) {
   return null;
 }
 
-// ------------------------------
-// GOAL EVENT PARSING
-// ------------------------------
-
 function readPersonName(person) {
   if (typeof person === "string") return person;
 
@@ -420,14 +409,12 @@ function parseGoalEvents(events) {
 
     const scorer = readPersonName(scorerObject);
 
-    if (
-      !scorer ||
-      !(
-        type.includes("goal") ||
-        type.includes("penalty") ||
-        type.includes("own")
-      )
-    ) continue;
+    if (!scorer ||
+        !(
+          type.includes("goal") ||
+          type.includes("penalty") ||
+          type.includes("own")
+        )) continue;
 
     const minute = readEventMinute(event);
 
@@ -483,10 +470,6 @@ function parseGoalEvents(events) {
   return result;
 }
 
-// ------------------------------
-// GOAL API CACHING
-// ------------------------------
-
 async function getGoalLiveFixtures(token, origin) {
   const key = makeCacheKey(
     origin, "goal-live-v2", "live", "live"
@@ -503,16 +486,24 @@ async function getGoalLiveFixtures(token, origin) {
   }
 
   try {
-    const response = await goalApiFetch("/fixtures/live", token);
+    const response = await goalApiFetch(
+      "/fixtures/live", token
+    );
+
     const fixtures = getGoalFixturesArray(response);
 
-    await writeCache(key, { fixtures }, GOAL_LIVE_CACHE_SECONDS);
+    await writeCache(
+      key,
+      { fixtures },
+      GOAL_LIVE_CACHE_SECONDS
+    );
 
     return { fixtures, cached: false, error: null };
+
   } catch (error) {
     return {
-      fixtures: cached?.fixtures || [],
-      cached: Boolean(cached),
+      fixtures: [],
+      cached: false,
       error: error.message
     };
   }
@@ -543,21 +534,26 @@ async function getGoalFixtureEvents(id, token, origin) {
       getGoalEventsArray(response)
     );
 
-    await writeCache(key, { events }, GOAL_EVENTS_CACHE_SECONDS);
+    await writeCache(
+      key,
+      { events },
+      GOAL_EVENTS_CACHE_SECONDS
+    );
 
     return { events, cached: false, error: null };
+
   } catch (error) {
     return {
-      events: cached?.events || [],
-      cached: Boolean(cached),
+      events: [],
+      cached: false,
       error: error.message
     };
   }
 }
 
-// ------------------------------
+// ==================================
 // FOOTBALL-DATA GOAL SCORERS
-// ------------------------------
+// ==================================
 
 function getGoalScorers(match) {
   return safeArray(match.goals)
@@ -611,9 +607,9 @@ function attachGoalScorers(match) {
   };
 }
 
-// ------------------------------
+// ==================================
 // MATCH RETRIEVAL
-// ------------------------------
+// ==================================
 
 async function fetchMatchPeriod(
   token, from, to, status, includeGoals = false
@@ -634,7 +630,7 @@ async function fetchMatchPeriod(
 
 async function getFixtures(token, from, to, origin) {
   const key = makeCacheKey(
-    origin, "fixtures-v3", from, to
+    origin, "fixtures-v4", from, to
   );
 
   const cached = await readCache(key);
@@ -679,27 +675,30 @@ async function getFixtures(token, from, to, origin) {
 
   const matches = Array.from(all.values());
 
-  await writeCache(key, { matches }, FIXTURE_CACHE_SECONDS);
+  await writeCache(
+    key,
+    { matches },
+    FIXTURE_CACHE_SECONDS
+  );
 
   return { matches, cached: false, requests };
 }
 
-// ------------------------------
+// ==================================
 // FINISHED MATCHES
-// ------------------------------
+// ==================================
 
 async function getFinishedMatches(token, today, origin) {
   const from = addDays(today, -2);
 
   const key = makeCacheKey(
-    origin, "finished-v3", from, today
+    origin, "finished-v4", from, today
   );
 
   const cached = await readCache(key);
 
   let matches = cached?.matches || [];
   let requests = 0;
-  const wasCached = Boolean(cached);
 
   if (!cached) {
     const data = await fetchMatchPeriod(
@@ -710,7 +709,9 @@ async function getFinishedMatches(token, today, origin) {
     requests = 1;
 
     await writeCache(
-      key, { matches }, FINISHED_CACHE_SECONDS
+      key,
+      { matches },
+      FINISHED_CACHE_SECONDS
     );
   }
 
@@ -740,18 +741,18 @@ async function getFinishedMatches(token, today, origin) {
 
   return {
     matches: filtered,
-    cached: wasCached,
+    cached: Boolean(cached),
     requests
   };
 }
 
-// ------------------------------
+// ==================================
 // HISTORICAL MATCHES
-// ------------------------------
+// ==================================
 
 async function getHistory(token, from, to, origin) {
   const key = makeCacheKey(
-    origin, "history-v3", from, to
+    origin, "history-v4", from, to
   );
 
   const cached = await readCache(key);
@@ -800,15 +801,17 @@ async function getHistory(token, from, to, origin) {
   const matches = Array.from(all.values());
 
   await writeCache(
-    key, { matches }, HISTORY_CACHE_SECONDS
+    key,
+    { matches },
+    HISTORY_CACHE_SECONDS
   );
 
   return { matches, cached: false, requests };
 }
 
-// ------------------------------
+// ==================================
 // PREDICTION HISTORY
-// ------------------------------
+// ==================================
 
 function buildTeamHistory(matches) {
   const history = {};
@@ -905,6 +908,7 @@ function calculateTeamStats(matches, teamId) {
       conceded.push(a);
       homeScored.push(h);
       homeConceded.push(a);
+
     } else if (String(match.awayTeam.id) === String(teamId)) {
       scored.push(a);
       conceded.push(h);
@@ -917,11 +921,13 @@ function calculateTeamStats(matches, teamId) {
     played: scored.length,
     scored: weightedAverage(scored),
     conceded: weightedAverage(conceded),
+
     home: {
       played: homeScored.length,
       scored: weightedAverage(homeScored),
       conceded: weightedAverage(homeConceded)
     },
+
     away: {
       played: awayScored.length,
       scored: weightedAverage(awayScored),
@@ -938,9 +944,9 @@ function venueAverage(venue, overall, played) {
   return venue * weight + overall * (1 - weight);
 }
 
-// ------------------------------
+// ==================================
 // WEIGHTED POISSON MODEL 2.0
-// ------------------------------
+// ==================================
 
 function poisson(lambda, goals) {
   let probability = Math.exp(-lambda);
@@ -1065,8 +1071,9 @@ function makePrediction(
     percent(awayWin)
   ];
 
-  outcomes[outcomes.indexOf(Math.max(...outcomes))] +=
-    100 - outcomes.reduce((a, b) => a + b, 0);
+  outcomes[
+    outcomes.indexOf(Math.max(...outcomes))
+  ] += 100 - outcomes.reduce((a, b) => a + b, 0);
 
   const minimum = Math.min(
     homeStats.played,
@@ -1082,7 +1089,11 @@ function makePrediction(
   );
 
   const confidence = Math.round(
-    clamp(35 + minimum * 5 + coverage + competitionSupport, 45, 78)
+    clamp(
+      35 + minimum * 5 + coverage + competitionSupport,
+      45,
+      78
+    )
   );
 
   return {
@@ -1108,188 +1119,16 @@ function makePrediction(
   };
 }
 
-// ------------------------------
-// PRIVATE D1 PREDICTION STORAGE
-// ------------------------------
-
-// Uses the existing Cloudflare binding:
-// env.BOAZ_DB
-//
-// Original predictions are inserted once.
-// The unique fixture_id index prevents duplicates.
-
-async function savePrivatePredictions(db, matches) {
-  if (!db) {
-    return {
-      ok: false,
-      attempted: 0,
-      error: "BOAZ_DB binding is missing"
-    };
-  }
-
-  const now = Date.now();
-
-  const eligible = safeArray(matches).filter(match => {
-    const kickoff = new Date(match.utcDate).getTime();
-
-    return (
-      match.id !== null &&
-      match.id !== undefined &&
-      ["SCHEDULED", "TIMED"].includes(match.status) &&
-      Number.isFinite(kickoff) &&
-      kickoff > now &&
-      match.prediction?.available === true
-    );
-  });
-
-  if (!eligible.length) {
-    return {
-      ok: true,
-      attempted: 0
-    };
-  }
-
-  const statements = eligible.map(match => {
-    return db.prepare(`
-      INSERT OR IGNORE INTO private_predictions (
-        fixture_id,
-        home_team,
-        away_team,
-        competition,
-        kickoff_time,
-        prediction_json,
-        model_version
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).bind(
-      String(match.id),
-      match.homeTeam?.name || "Unknown",
-      match.awayTeam?.name || "Unknown",
-      match.competition?.name ||
-        match.competition?.code ||
-        "Unknown",
-      match.utcDate,
-      JSON.stringify(match.prediction),
-      MODEL_VERSION
-    );
-  });
-
-  try {
-    // Use small batches to keep database operations manageable.
-    for (let i = 0; i < statements.length; i += 50) {
-      await db.batch(statements.slice(i, i + 50));
-    }
-
-    return {
-      ok: true,
-      attempted: eligible.length
-    };
-  } catch (error) {
-    console.error("BOAZ prediction storage error:", error);
-
-    return {
-      ok: false,
-      attempted: eligible.length,
-      error: error.message
-    };
-  }
-}
-
-// ------------------------------
-// PRIVATE D1 RESULT SETTLEMENT
-// ------------------------------
-
-// Actual scores are saved separately.
-// Already settled results are never overwritten.
-
-async function settlePrivatePredictionResults(db, finishedMatches) {
-  if (!db) {
-    return {
-      ok: false,
-      attempted: 0,
-      error: "BOAZ_DB binding is missing"
-    };
-  }
-
-  const eligible = safeArray(finishedMatches).filter(match => {
-    return (
-      match.id !== null &&
-      match.id !== undefined &&
-      match.status === "FINISHED" &&
-      Number.isInteger(match.score?.fullTime?.home) &&
-      Number.isInteger(match.score?.fullTime?.away)
-    );
-  });
-
-  if (!eligible.length) {
-    return {
-      ok: true,
-      attempted: 0
-    };
-  }
-
-  const settledAt = new Date().toISOString();
-
-  const statements = eligible.map(match => {
-    return db.prepare(`
-      INSERT INTO prediction_results (
-        prediction_id,
-        actual_home_goals,
-        actual_away_goals,
-        settlement_status,
-        settled_at
-      )
-      SELECT
-        id,
-        ?,
-        ?,
-        'SETTLED',
-        ?
-      FROM private_predictions
-      WHERE fixture_id = ?
-
-      ON CONFLICT(prediction_id) DO UPDATE SET
-        actual_home_goals = excluded.actual_home_goals,
-        actual_away_goals = excluded.actual_away_goals,
-        settlement_status = 'SETTLED',
-        settled_at = excluded.settled_at
-
-      WHERE prediction_results.settlement_status = 'PENDING'
-    `).bind(
-      match.score.fullTime.home,
-      match.score.fullTime.away,
-      settledAt,
-      String(match.id)
-    );
-  });
-
-  try {
-    for (let i = 0; i < statements.length; i += 50) {
-      await db.batch(statements.slice(i, i + 50));
-    }
-
-    return {
-      ok: true,
-      attempted: eligible.length
-    };
-  } catch (error) {
-    console.error("BOAZ result settlement error:", error);
-
-    return {
-      ok: false,
-      attempted: eligible.length,
-      error: error.message
-    };
-  }
-}
-
-// ------------------------------
-// LIVE MATCH MINUTE
-// ------------------------------
+// ==================================
+// LIVE MATCH INFORMATION
+// ==================================
 
 function estimateLiveMinute(match) {
   if (Number.isFinite(match.minute)) {
-    return { minute: match.minute, estimated: false };
+    return {
+      minute: match.minute,
+      estimated: false
+    };
   }
 
   if (!match.utcDate) {
@@ -1302,14 +1141,19 @@ function estimateLiveMinute(match) {
     return { minute: null, estimated: false };
   }
 
-  const elapsed = Math.floor((Date.now() - kickoff) / 60000);
+  const elapsed = Math.floor(
+    (Date.now() - kickoff) / 60000
+  );
 
   if (elapsed < 0) {
     return { minute: null, estimated: false };
   }
 
   if (elapsed < 45) {
-    return { minute: Math.max(1, elapsed), estimated: true };
+    return {
+      minute: Math.max(1, elapsed),
+      estimated: true
+    };
   }
 
   if (elapsed < 60) {
@@ -1347,6 +1191,7 @@ function getLiveInfo(match) {
     status,
     minute,
     minuteEstimated,
+
     minuteLabel:
       status === "PAUSED"
         ? "HT"
@@ -1355,14 +1200,177 @@ function getLiveInfo(match) {
           : status === "IN_PLAY"
             ? "LIVE"
             : status,
+
     homeScore: Number.isFinite(home) ? home : null,
     awayScore: Number.isFinite(away) ? away : null
   };
 }
 
-// ------------------------------
+// ==================================
+// PRIVATE D1 PREDICTION STORAGE
+// ==================================
+
+// Uses the existing BOAZ_DB binding.
+// Original predictions are never overwritten.
+
+async function savePrivatePrediction(db, match) {
+  if (
+    !match.id ||
+    !match.prediction?.available ||
+    !["SCHEDULED", "TIMED"].includes(match.status)
+  ) {
+    return false;
+  }
+
+  const fixtureId = String(match.id);
+
+  const existing = await db.prepare(`
+    SELECT id
+    FROM private_predictions
+    WHERE fixture_id = ?
+    LIMIT 1
+  `).bind(fixtureId).first();
+
+  if (existing) return false;
+
+  await db.prepare(`
+    INSERT INTO private_predictions (
+      fixture_id,
+      home_team,
+      away_team,
+      competition,
+      kickoff_time,
+      prediction_json,
+      model_version
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    fixtureId,
+    match.homeTeam.name,
+    match.awayTeam.name,
+    match.competition?.name || "Unknown",
+    match.utcDate,
+    JSON.stringify(match.prediction),
+    MODEL_VERSION
+  ).run();
+
+  const saved = await db.prepare(`
+    SELECT id
+    FROM private_predictions
+    WHERE fixture_id = ?
+    ORDER BY id DESC
+    LIMIT 1
+  `).bind(fixtureId).first();
+
+  if (saved) {
+    await db.prepare(`
+      INSERT INTO prediction_results (
+        prediction_id,
+        settlement_status
+      )
+      SELECT ?, 'PENDING'
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM prediction_results
+        WHERE prediction_id = ?
+      )
+    `).bind(saved.id, saved.id).run();
+  }
+
+  return true;
+}
+
+// ==================================
+// AUTOMATIC PREDICTION SETTLEMENT
+// ==================================
+
+async function settlePrivatePrediction(db, match) {
+  if (
+    match.status !== "FINISHED" ||
+    !Number.isFinite(match.score?.fullTime?.home) ||
+    !Number.isFinite(match.score?.fullTime?.away)
+  ) {
+    return false;
+  }
+
+  const fixtureId = String(match.id);
+
+  const prediction = await db.prepare(`
+    SELECT id
+    FROM private_predictions
+    WHERE fixture_id = ?
+    ORDER BY id ASC
+    LIMIT 1
+  `).bind(fixtureId).first();
+
+  // Do not create results for matches
+  // that were never stored as predictions.
+  if (!prediction) return false;
+
+  const result = await db.prepare(`
+    UPDATE prediction_results
+    SET
+      actual_home_goals = ?,
+      actual_away_goals = ?,
+      settlement_status = 'SETTLED',
+      settled_at = CURRENT_TIMESTAMP
+    WHERE prediction_id = ?
+      AND settlement_status = 'PENDING'
+  `).bind(
+    match.score.fullTime.home,
+    match.score.fullTime.away,
+    prediction.id
+  ).run();
+
+  return Number(result.meta?.changes || 0) > 0;
+}
+
+// ==================================
+// D1 PROCESSING
+// ==================================
+
+async function processPrivateDatabase(
+  db,
+  upcomingMatches,
+  finishedMatches
+) {
+  const report = {
+    configured: Boolean(db),
+    predictionsSaved: 0,
+    predictionsSettled: 0,
+    error: null
+  };
+
+  if (!db) {
+    report.error = "BOAZ_DB binding is missing";
+    return report;
+  }
+
+  try {
+    // Save upcoming original predictions.
+    for (const match of upcomingMatches) {
+      const saved = await savePrivatePrediction(db, match);
+
+      if (saved) report.predictionsSaved++;
+    }
+
+    // Settle previously stored predictions.
+    for (const match of finishedMatches) {
+      const settled = await settlePrivatePrediction(db, match);
+
+      if (settled) report.predictionsSettled++;
+    }
+
+  } catch (error) {
+    report.error = error.message;
+  }
+
+  return report;
+}
+
+// ==================================
 // MAIN API
-// ------------------------------
+// ==================================
 
 async function handleMatches(request, env) {
   if (request.method === "OPTIONS") {
@@ -1403,13 +1411,15 @@ async function handleMatches(request, env) {
       ? requestedTo
       : addDays(from, FIXTURE_DAYS);
 
-    const to = proposedTo >= from &&
+    const to =
+      proposedTo >= from &&
       proposedTo <= addDays(from, MAX_API_PERIOD_DAYS - 1)
-      ? proposedTo
-      : addDays(from, FIXTURE_DAYS);
+        ? proposedTo
+        : addDays(from, FIXTURE_DAYS);
 
     const origin = url.origin;
 
+    // Retrieve fixtures.
     const fixtureResult = await getFixtures(
       token, from, to, origin
     );
@@ -1424,10 +1434,12 @@ async function handleMatches(request, env) {
       return new Date(a.utcDate) - new Date(b.utcDate);
     });
 
+    // Retrieve finished matches.
     const finishedResult = await getFinishedMatches(
       token, today, origin
     );
 
+    // Retrieve historical results.
     const historyResult = await getHistory(
       token,
       addDays(today, -HISTORY_DAYS),
@@ -1435,6 +1447,7 @@ async function handleMatches(request, env) {
       origin
     );
 
+    // Retrieve GOAL API live fixtures.
     const goalToken = env.GOAL_API_KEY || "";
 
     const goalLiveResult = goalToken
@@ -1445,7 +1458,9 @@ async function handleMatches(request, env) {
           error: "GOAL_API_KEY secret is missing"
         };
 
-    const history = buildTeamHistory(historyResult.matches);
+    const history = buildTeamHistory(
+      historyResult.matches
+    );
 
     let goalEventsRequests = 0;
     let goalMatchedFixtures = 0;
@@ -1461,14 +1476,17 @@ async function handleMatches(request, env) {
           goalLiveResult.fixtures.length
         ) {
           const fixture = findMatchingGoalFixture(
-            match, goalLiveResult.fixtures
+            match,
+            goalLiveResult.fixtures
           );
 
           if (fixture) {
             goalMatchedFixtures++;
 
             const events = await getGoalFixtureEvents(
-              fixture.id, goalToken, origin
+              fixture.id,
+              goalToken,
+              origin
             );
 
             if (!events.cached && !events.error) {
@@ -1493,32 +1511,41 @@ async function handleMatches(request, env) {
         const competitionId = match.competition?.id;
 
         const homeHistory = getRelevantHistory(
-          history, homeId, competitionId
+          history,
+          homeId,
+          competitionId
         );
 
         const awayHistory = getRelevantHistory(
-          history, awayId, competitionId
+          history,
+          awayId,
+          competitionId
         );
 
         const homeStats = calculateTeamStats(
-          homeHistory.matches, homeId
+          homeHistory.matches,
+          homeId
         );
 
         const awayStats = calculateTeamStats(
-          awayHistory.matches, awayId
+          awayHistory.matches,
+          awayId
         );
 
         const league = calculateLeagueAverages(
-          historyResult.matches, competitionId
+          historyResult.matches,
+          competitionId
         );
 
         const live = getLiveInfo(match);
 
         return {
           ...scorerData,
+
           minute: live.minute,
           minuteEstimated: live.minuteEstimated,
           live,
+
           prediction: makePrediction(
             homeStats,
             awayStats,
@@ -1530,25 +1557,19 @@ async function handleMatches(request, env) {
       })
     );
 
-    // ------------------------------
-    // SAVE ORIGINAL UPCOMING PREDICTIONS
-    // ------------------------------
+    // ==================================
+    // PRIVATE DATABASE OPERATIONS
+    // ==================================
 
-    const database = env.BOAZ_DB;
-
-    const predictionStorage = await savePrivatePredictions(
-      database,
-      outputMatches
-    );
-
-    // ------------------------------
-    // SETTLE FINISHED PREDICTIONS
-    // ------------------------------
-
-    const resultSettlement = await settlePrivatePredictionResults(
-      database,
+    const databaseReport = await processPrivateDatabase(
+      env.BOAZ_DB,
+      outputMatches,
       finishedResult.matches
     );
+
+    // ==================================
+    // API COUNTS
+    // ==================================
 
     const liveCount = outputMatches.filter(
       match => match.live.isLive
@@ -1566,6 +1587,10 @@ async function handleMatches(request, env) {
       fixtureResult.requests +
       finishedResult.requests +
       historyResult.requests;
+
+    // ==================================
+    // RESPONSE
+    // ==================================
 
     return json({
       success: true,
@@ -1597,15 +1622,9 @@ async function handleMatches(request, env) {
       fixtureCached: fixtureResult.cached,
       historyCached: historyResult.cached,
 
-      // Database operation status only.
-      // No private prediction records are exposed.
-      database: {
-        configured: Boolean(database),
-        predictionStorage: predictionStorage.ok,
-        predictionAttempts: predictionStorage.attempted,
-        resultSettlement: resultSettlement.ok,
-        settlementAttempts: resultSettlement.attempted
-      },
+      // Private prediction database report.
+      // No private prediction contents are exposed.
+      privateDatabase: databaseReport,
 
       goalScorersEnabled: true,
 
@@ -1614,13 +1633,25 @@ async function handleMatches(request, env) {
 
       goalApi: {
         configured: Boolean(goalToken),
+
         authenticated: Boolean(
           goalToken && !goalLiveResult.error
         ),
-        liveFixturesReceived: goalLiveResult.fixtures.length,
-        matchedLiveFixtures: goalMatchedFixtures,
-        liveMatchesWithGoalScorers: goalScorersFound,
+
+        liveFixturesReceived:
+          goalLiveResult.fixtures.length,
+
+        matchedLiveFixtures:
+          goalMatchedFixtures,
+
+        liveMatchesWithGoalScorers:
+          goalScorersFound,
+
+        eventsRequests:
+          goalEventsRequests,
+
         cached: goalLiveResult.cached,
+
         error: goalLiveResult.error
       },
 
@@ -1630,6 +1661,7 @@ async function handleMatches(request, env) {
       model: {
         name: "BOAZ Weighted Poisson Model",
         version: MODEL_VERSION,
+
         confidenceMeaning:
           "Indicative data-support score, not a verified probability of winning"
       },
@@ -1646,8 +1678,6 @@ async function handleMatches(request, env) {
     });
 
   } catch (error) {
-    console.error("BOAZ Worker error:", error);
-
     return json({
       success: false,
       error: error.message
@@ -1655,9 +1685,9 @@ async function handleMatches(request, env) {
   }
 }
 
-// ------------------------------
+// ==================================
 // CLOUDFLARE ENTRY POINT
-// ------------------------------
+// ==================================
 
 export default {
   async fetch(request, env) {
