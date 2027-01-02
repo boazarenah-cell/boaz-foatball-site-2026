@@ -4,8 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- GOOGLE SEARCH CONSOLE VERIFICATION -->
+  <meta name="google-site-verification" content="XO2R_JG3ja7gaHh3s5ixAM5jWjAEyucY8WbG_Ift--A" />
+
   <meta name="theme-color" content="#080d18">
   <meta name="description" content="BOAZ FOOTBALL - Football fixtures, predictions and match analysis.">
+
   <title>BOAZ FOOTBALL | Football Predictions</title>
 
   <link rel="manifest" href="./manifest.json">
@@ -208,7 +213,6 @@
       font-weight: 900;
     }
 
-    /* GOAL SCORERS */
     .goal-scorers {
       background: #0b1724;
       border: 1px solid #087a35;
@@ -457,7 +461,6 @@
     const FINISHED_RETENTION_MS =
       FINISHED_RETENTION_HOURS * 60 * 60 * 1000;
 
-    // Protect displayed text from HTML injection.
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, function(char) {
         return {
@@ -470,7 +473,6 @@
       });
     }
 
-    // CHRISTMAS BANNER - UGANDA TIME
     function updateFestiveBanner() {
       const banner = document.getElementById("festive-banner");
       if (!banner) return;
@@ -501,7 +503,6 @@
     updateFestiveBanner();
     setInterval(updateFestiveBanner, 60000);
 
-    // MATCH STATUS
     function getStatusGroup(status) {
       if ([
         "LIVE",
@@ -525,7 +526,6 @@
       return status || "UNKNOWN";
     }
 
-    // FINISHED MATCH AGE
     function isWithinFinishedRetention(match) {
       if (match.status !== "FINISHED") return false;
 
@@ -536,7 +536,6 @@
       return age >= 0 && age < FINISHED_RETENTION_MS;
     }
 
-    // LIVE MATCH TIME
     function getLiveMatchTime(match) {
       const status = match.status;
 
@@ -565,7 +564,6 @@
       return minute + "'";
     }
 
-    // MATCH DATE
     function formatMatchDate(date) {
       if (!date) return "Date unavailable";
 
@@ -579,7 +577,6 @@
       }).format(parsed) + " EAT";
     }
 
-    // COMBINE MATCHES
     function combineMatches(data) {
       const upcomingAndLive = Array.isArray(data.matches)
         ? data.matches
@@ -617,8 +614,6 @@
       return Array.from(uniqueMatches.values());
     }
 
-    // NORMALISE GOAL DATA
-    // Supports both worker goalScorers and original API goals.
     function getNormalisedGoals(match) {
       let goals = [];
 
@@ -665,7 +660,6 @@
       });
     }
 
-    // GOAL SCORER DISPLAY
     function renderGoalScorers(match) {
       const goals = getNormalisedGoals(match);
 
@@ -734,7 +728,6 @@
       `;
     }
 
-    // LOAD FIXTURES
     async function loadMatches() {
       if (isLoading) return;
 
@@ -784,7 +777,6 @@
       }
     }
 
-    // DISPLAY MATCHES
     function displayMatches(matches) {
       const message = document.getElementById("message");
       const matchList = document.getElementById("match-list");
@@ -900,7 +892,6 @@
       });
     }
 
-    // FILTER MATCHES
     function showStatus(status, button) {
       currentStatus = status;
 
@@ -914,15 +905,12 @@
       displayMatches(allMatches);
     }
 
-    // INITIAL LOAD
     loadMatches();
 
-    // AUTOMATIC REFRESH EVERY 30 SECONDS
     setInterval(function() {
       loadMatches();
     }, 30000);
 
-    // SERVICE WORKER
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function() {
         navigator.serviceWorker.register("./service-worker.js")
